@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Рождественская ярмарка в Мадриде · Plaza Mayor</title>
+
+  <!-- Приоритетная предзагрузка карты и всех 14 аватарок для мгновенного отображения без чёрного экрана -->
+  <link rel="preload" as="image" href="./15.jpg" fetchpriority="high" />
+  <link rel="preload" as="image" href="./01.jpg" />
+  <link rel="preload" as="image" href="./02.jpg" />
+  <link rel="preload" as="image" href="./03.jpg" />
+  <link rel="preload" as="image" href="./04.jpg" />
+  <link rel="preload" as="image" href="./05.jpg" />
+  <link rel="preload" as="image" href="./06.jpg" />
+  <link rel="preload" as="image" href="./07.jpg" />
+  <link rel="preload" as="image" href="./08.jpg" />
+  <link rel="preload" as="image" href="./09.jpg" />
+  <link rel="preload" as="image" href="./10.jpg" />
+  <link rel="preload" as="image" href="./11.jpg" />
+  <link rel="preload" as="image" href="./12.jpg" />
+  <link rel="preload" as="image" href="./13.jpg" />
+  <link rel="preload" as="image" href="./14.jpg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Marck+Script&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-base: #120f0d;
+      --bg-radial: #1f1914;
+      --card-surface: #1c1612;
+      --gold-cream: #f5e6c8;
+      --gold-accent: #f3d9a4;
+      --gold-border: rgba(245, 230, 200, 0.26);
+      --avatar-bg: #f7f3eb;
+      --ink-main: #f4ede2;
+      --hint-red: #ef4444;
+      --found-green: #4ade80;
+    }
+
+    /* Полная блокировка системного выделения текста и шторки Touch to Search в Android Chrome */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-base);
+      background-image: radial-gradient(circle at 50% 24%, var(--bg-radial) 0%, var(--bg-base) 92%);
+      color: var(--gold-cream);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    /* Основной экран 100dvh без скролла и с комфортными зазорами 14px */
+    .app-shell {
+      width: 100%;
+      max-width: 720px;
+      height: 100dvh;
+      max-height: 100dvh;
+      margin: 0 auto;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      overflow: hidden;
+    }
+
+    /* Шапка */
+    .header {
+      position: relative;
+      flex-shrink: 0;
+      width: 100%;
+      padding: 0 4px;
+      text-align: center;
+    }
+
+    .header-title {
+      margin: 0 auto;
+      font-family: "Marck Script", cursive;
+      font-size: clamp(1.25rem, 5.5vw, 1.85rem);
+      font-weight: 400;
+      line-height: 1.18;
+      color: var(--gold-cream);
+      white-space: nowrap;
+      max-width: 100%;
+      text-align: center;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+    }
+
+    .header-subrow {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      margin-top: 6px;
+    }
+
+    .header-subtitle {
+      font-family: "Marck Script", cursive;
+      font-size: clamp(1.05rem, 4.4vw, 1.25rem);
+      line-height: 1.2;
+      color: var(--gold-cream);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 92px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-border);
+      background: rgba(245, 230, 200, 0.06);
+      color: var(--gold-cream);
+      font-family: "Inter", sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1.2;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .pill-btn:hover {
+      background: rgba(245, 230, 200, 0.14);
+      border-color: rgba(245, 230, 200, 0.45);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Кнопка повторного открытия финала после сбора 14/14 */
+    .trophy-btn {
+      position: absolute;
+      right: 2px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid rgba(243, 217, 164, 0.6);
+      background: rgba(243, 217, 164, 0.16);
+      color: var(--gold-accent);
+      padding: 0;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(243, 217, 164, 0.25);
+      transition: transform 0.12s ease, background-color 0.18s ease;
+    }
+
+    .trophy-btn.is-visible {
+      display: inline-flex;
+    }
+
+    .trophy-btn:hover {
+      background: rgba(243, 217, 164, 0.28);
+    }
+
+    .trophy-btn:active {
+      transform: translateY(-50%) scale(0.94);
+    }
+
+    /* Сцена карты со стартовым aspect-ratio: 3/4 на фоне #1c1612 */
+    #mapViewport {
+      position: relative;
+      flex-shrink: 0;
+      aspect-ratio: 3 / 4;
+      width: 280px;
+      height: 373px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--gold-border);
+      background-color: var(--card-surface);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      touch-action: none;
+    }
+
+    #mapInner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      will-change: transform;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #mapInner.is-gesturing {
+      transition: none;
+    }
+
+    #mapImg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+      pointer-events: none;
+    }
+
+    #mapImg.is-loaded {
+      opacity: 1;
+    }
+
+    /* ЕДИНСТВЕННЫЙ круговой маячок подсветки #pingRing (один круг, без ::before и ::after) */
+    #pingRing {
+      position: absolute;
+      display: none;
+      transform: translate(-50%, -50%);
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    /* Режим подсказки: пульсирующий красный круг */
+    #pingRing.is-hint-red {
+      display: block;
+      border: 3px solid var(--hint-red);
+      background: radial-gradient(circle, rgba(239, 68, 68, 0.38) 0%, rgba(239, 68, 68, 0.1) 66%, transparent 100%);
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.9), 0 0 38px rgba(239, 68, 68, 0.52);
+      animation: redSinglePulse 0.85s ease-in-out infinite;
+    }
+
+    @keyframes redSinglePulse {
+      0%, 100% {
+        transform: translate(-50%, -50%) scale(0.92);
+        opacity: 1;
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.25);
+        opacity: 0.45;
+      }
+    }
+
+    /* Режим обнаруженного героя: ровно 2 зелёные вспышки без дублирования колец */
+    #pingRing.is-locate-green {
+      display: block;
+      border: 3px solid var(--found-green);
+      background: radial-gradient(circle, rgba(74, 222, 128, 0.44) 0%, rgba(74, 222, 128, 0.12) 66%, transparent 100%);
+      box-shadow: 0 0 20px rgba(74, 222, 128, 0.92), 0 0 38px rgba(74, 222, 128, 0.55);
+      animation-name: greenSingleDoubleBlink;
+      animation-duration: 0.62s;
+      animation-timing-function: ease-in-out;
+      animation-iteration-count: 2;
+      animation-fill-mode: forwards;
+    }
+
+    @keyframes greenSingleDoubleBlink {
+      0% {
+        transform: translate(-50%, -50%) scale(0.9);
+        opacity: 0.2;
+      }
+      45% {
+        transform: translate(-50%, -50%) scale(1.28);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(0.94);
+        opacity: 0;
+      }
+    }
+
+    /* Лёгкий отклик при касании мимо героя */
+    .miss-ripple {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1.5px solid rgba(245, 230, 200, 0.42);
+      pointer-events: none;
+      animation: missFade 0.42s ease-out forwards;
+      z-index: 3;
+    }
+
+    @keyframes missFade {
+      0% {
+        transform: translate(-50%, -50%) scale(0.45);
+        opacity: 0.85;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1.45);
+        opacity: 0;
+      }
+    }
+
+    /* Нижняя лента #avatarStrip: строго один горизонтальный ряд 50x50px */
+    .tray-footer {
+      flex-shrink: 0;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    #avatarStrip {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 10px;
+      width: 100%;
+      max-width: 440px;
+      padding: 4px 14px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    #avatarStrip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tray-card {
+      flex: 0 0 50px;
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--avatar-bg);
+      border: 2px solid var(--gold-border);
+      padding: 2px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .tray-card:hover {
+      transform: translateY(-1px) scale(1.03);
+    }
+
+    .tray-card:active {
+      transform: scale(0.95);
+    }
+
+    /* Выбранная ненайденная цель: золотая рамка */
+    .tray-card.is-selected {
+      border-color: var(--gold-accent);
+      box-shadow: 0 0 0 2px rgba(243, 217, 164, 0.55), 0 0 12px rgba(243, 217, 164, 0.35);
+    }
+
+    /* Найденный герой: аккуратная зелёная рамка и лёгкое свечение */
+    .tray-card.is-found {
+      border-color: var(--found-green);
+      box-shadow: 0 0 10px rgba(74, 222, 128, 0.42);
+    }
+
+    .tray-card.is-found.is-selected {
+      border-color: var(--found-green);
+      box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.62), 0 0 14px rgba(74, 222, 128, 0.5);
+    }
+
+    .tray-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 9px;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Модальные окна */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.is-hidden {
+      display: none;
+    }
+
+    /* Карточка исторической справки героя */
+    .modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 24px;
+      background: #1f1914;
+      border: 1px solid rgba(245, 230, 200, 0.34);
+      padding: 22px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.8);
+      color: var(--ink-main);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .modal-avatar-wrap {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--avatar-bg);
+      border: 1.5px solid rgba(245, 230, 200, 0.42);
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .modal-avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 12px;
+      display: block;
+      pointer-events: none;
+    }
+
+    .modal-kicker {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold-accent);
+      margin-bottom: 3px;
+    }
+
+    .modal-script-title {
+      margin: 0;
+      font-family: "Marck Script", cursive;
+      font-size: 27px;
+      font-weight: 400;
+      line-height: 1.15;
+      color: var(--gold-cream);
+    }
+
+    .modal-story {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      line-height: 1.62;
+      color: #ebe3d7;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .modal-primary-btn {
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: none;
+      background: var(--gold-cream);
+      color: #120f0d;
+      font-family: "Inter", sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: filter 0.15s ease, transform 0.12s ease;
+    }
+
+    .modal-primary-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .modal-primary-btn:active {
+      transform: scale(0.96);
+    }
+
+    .modal-secondary-btn {
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 230, 200, 0.26);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ink-main);
+      font-family: "Inter", sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .modal-secondary-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Шаг 2 финала: поздравительная карточка */
+    .congrats-card {
+      position: relative;
+      width: 100%;
+      max-width: 410px;
+      border-radius: 24px;
+      background: #1f1914;
+      border: 1px solid rgba(243, 217, 164, 0.48);
+      padding: 26px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+      color: var(--ink-main);
+      text-align: center;
+    }
+
+    .congrats-title {
+      margin: 0 0 10px;
+      font-family: "Marck Script", cursive;
+      font-size: clamp(1.75rem, 6.8vw, 2.2rem);
+      font-weight: 400;
+      line-height: 1.15;
+      color: var(--gold-cream);
+    }
+
+    .congrats-text {
+      margin: 0 0 20px;
+      font-size: 14px;
+      line-height: 1.62;
+      color: #ede4d6;
+    }
+
+    /* Шаг 3 финала: финальная праздничная карточка с сеткой 7x2 */
+    .finale-card {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      max-height: 88dvh;
+      border-radius: 24px;
+      background: #1f1914;
+      border: 1px solid rgba(243, 217, 164, 0.45);
+      padding: 20px 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+      color: var(--ink-main);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .finale-header {
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .finale-main-title {
+      margin: 0;
+      font-family: "Marck Script", cursive;
+      font-size: clamp(1.4rem, 5.8vw, 1.85rem);
+      font-weight: 400;
+      line-height: 1.15;
+      color: var(--gold-cream);
+    }
+
+    .finale-sub-title {
+      margin: 2px 0 0;
+      font-family: "Marck Script", cursive;
+      font-size: 19px;
+      font-weight: 400;
+      line-height: 1.15;
+      color: var(--gold-accent);
+    }
+
+    .finale-scroll-body {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-right: 2px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(245, 230, 200, 0.28) transparent;
+    }
+
+    .finale-fair-text {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #ede4d6;
+      text-align: left;
+    }
+
+    .finale-avatars-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .finale-avatar-btn {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      border: 1.5px solid rgba(245, 230, 200, 0.28);
+      background: var(--avatar-bg);
+      padding: 2px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .finale-avatar-btn:hover {
+      transform: translateY(-1px) scale(1.04);
+      border-color: var(--gold-accent);
+    }
+
+    .finale-avatar-btn.is-active {
+      border-color: var(--gold-accent);
+      box-shadow: 0 0 0 2px rgba(243, 217, 164, 0.65);
+    }
+
+    .finale-avatar-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 9px;
+      display: block;
+      pointer-events: none;
+    }
+
+    .finale-reader-box {
+      border-radius: 16px;
+      background: rgba(245, 230, 200, 0.05);
+      border: 1px solid rgba(245, 230, 200, 0.18);
+      padding: 12px 14px;
+    }
+
+    .finale-reader-box.is-hidden {
+      display: none;
+    }
+
+    .finale-reader-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .finale-reader-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--avatar-bg);
+      padding: 2px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .finale-reader-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+      display: block;
+      pointer-events: none;
+    }
+
+    .finale-reader-name {
+      margin: 0;
+      font-family: "Marck Script", cursive;
+      font-size: 23px;
+      font-weight: 400;
+      line-height: 1.15;
+      color: var(--gold-cream);
+    }
+
+    .finale-reader-desc {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #e6dccd;
+    }
+
+    .finale-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div id="appRoot" class="app-shell">
+    <!-- Шапка -->
+    <header id="appHeader" class="header">
+      <h1 class="header-title">Рождественская ярмарка в Мадриде</h1>
+      <div class="header-subrow">
+        <button id="btnOverview" type="button" class="pill-btn">Обзор</button>
+        <span class="header-subtitle">· Plaza Mayor ·</span>
+        <button id="btnHint" type="button" class="pill-btn">Подсказка</button>
+        <button id="btnOpenFinale" type="button" class="trophy-btn" title="История ярмарки и легенды" aria-label="История ярмарки и легенды">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M4 22h16" />
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Сцена карты -->
+    <div id="mapViewport">
+      <div id="mapInner">
+        <img id="mapImg" src="./15.jpg" alt="" fetchpriority="high" decoding="async" draggable="false" />
+        <!-- Единственный круговой маячок подсветки без дублирования -->
+        <div id="pingRing" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <!-- Нижняя лента аватарок -->
+    <footer id="appFooter" class="tray-footer">
+      <div id="avatarStrip"></div>
+    </footer>
+  </div>
+
+  <!-- Карточка исторической справки героя -->
+  <div id="legendModal" class="modal-backdrop is-hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-avatar-wrap">
+          <img id="modalAvatar" src="" alt="" class="modal-avatar-img" />
+        </div>
+        <div>
+          <div class="modal-kicker">Легенда Мадрида</div>
+          <h2 id="modalTitle" class="modal-script-title"></h2>
+        </div>
+      </div>
+      <p id="modalStory" class="modal-story"></p>
+      <div class="modal-footer">
+        <button id="btnLegendAction" type="button" class="modal-primary-btn">Продолжить поиск</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Шаг 2 финала: поздравительная карточка -->
+  <div id="congratsModal" class="modal-backdrop is-hidden">
+    <div class="congrats-card">
+      <h2 class="congrats-title">Все 14 легенд найдены!</h2>
+      <p class="congrats-text">
+        Поздравляем! Вы отыскали всех 14 сказочных героев рождественской ярмарки на Plaza Mayor.
+      </p>
+      <button id="btnOpenFairHistory" type="button" class="modal-primary-btn">Открыть историю ярмарки</button>
+    </div>
+  </div>
+
+  <!-- Шаг 3 финала: финальная карточка истории ярмарки с сеткой 7x2 -->
+  <div id="finaleModal" class="modal-backdrop is-hidden">
+    <div class="finale-card">
+      <div class="finale-header">
+        <h2 class="finale-main-title">Рождественская ярмарка в Мадриде · Plaza Mayor ·</h2>
+      </div>
+
+      <div class="finale-scroll-body">
+        <p class="finale-fair-text">
+          Рождественская ярмарка на мадридской Plaza Mayor — традиция, история которой насчитывает несколько столетий. Ещё в XVII веке здесь и на соседних площадях торговали праздничными товарами, сладостями и украшениями. В 1860 году ярмарка окончательно обосновалась на Plaza Mayor. Сегодня её красные торговые домики заполняют площадь игрушками, ёлочными украшениями, фигурками для вертепов и рождественскими сувенирами, создавая одну из самых узнаваемых праздничных атмосфер Мадрида.
+        </p>
+
+        <div id="finaleAvatarsGrid" class="finale-avatars-grid"></div>
+
+        <div id="finaleReaderBox" class="finale-reader-box is-hidden">
+          <div class="finale-reader-top">
+            <div class="finale-reader-thumb">
+              <img id="finaleReaderImg" src="" alt="" />
+            </div>
+            <h3 id="finaleReaderName" class="finale-reader-name"></h3>
+          </div>
+          <p id="finaleReaderDesc" class="finale-reader-desc"></p>
+        </div>
+      </div>
+
+      <div class="finale-actions">
+        <button id="btnResetProgress" type="button" class="modal-secondary-btn">Начать заново</button>
+        <button id="btnCloseFinale" type="button" class="modal-primary-btn">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_FOUND_KEY = "madrid_fair_found_v6";
+
+      /* Точные 14 координат и исторические справки */
+      const LEGENDS = [
+        {
+          id: "01",
+          img: "./01.jpg",
+          fallbackImg: "./01.png",
+          name: "Дракон",
+          x: 29.8,
+          y: 81.5,
+          r: 5.2,
+          desc: "Дракон Куэва де Монтес — древний геральдический символ старого Мадрида, восходящий к эпохе античной Мантуи Карпетанской. По преданию, его каменное изображение украшало средневековые ворота Пуэрта-Серрада, оберегая жителей от невзгод и напоминая о великих корнях испанской столицы."
+        },
+        {
+          id: "02",
+          img: "./02.jpg",
+          fallbackImg: "./02.png",
+          name: "Папарресолья",
+          x: 25.0,
+          y: 40.1,
+          r: 5.2,
+          desc: "Папарресолья (El Paparresolla) — таинственный дух в тёмном плаще с фонарём из старых мадридских преданий. Говорили, что в зимние сумерки он бесшумно скользит под сводами аркад вокруг Пласа-Майор, проверяя, вовремя ли зажглись городские огни и все ли дети вернулись домой к рождественскому ужину."
+        },
+        {
+          id: "03",
+          img: "./03.jpg",
+          fallbackImg: "./03.png",
+          name: "Ведьма Тахуны",
+          x: 59.3,
+          y: 49.7,
+          r: 5.2,
+          desc: "Ведьма Тахуны (La Bruja de Tajuña) — мудрая колдунья из живописной долины реки Тахунья под Мадридом. Согласно преданиям, перед Рождеством она приезжала на столичную ярмарку, чтобы поделиться целебными горными травами, пряностями и добрыми предсказаниями на новый год."
+        },
+        {
+          id: "04",
+          img: "./04.jpg",
+          fallbackImg: "./04.png",
+          name: "Грифон",
+          x: 24.1,
+          y: 13.3,
+          r: 5.2,
+          desc: "Крылатый грифон Каса-де-ла-Панадерия — мифический страж с телом льва и головой орла на парапете знаменитого здания площади Пласа-Майор. Соединяя зоркость орла и силу льва, он веками хранит покой главной площади Мадрида и её праздничных огней."
+        },
+        {
+          id: "05",
+          img: "./05.jpg",
+          fallbackImg: "./05.png",
+          name: "Дуэнде Ретиро",
+          x: 24.1,
+          y: 53.1,
+          r: 5.2,
+          desc: "Дуэнде парка Ретиро (El Duende del Retiro) — озорной, но добродушный хранитель королевских садов Буэн-Ретиро. Мадридская легенда гласит, что он помогал влюблённым находить дорогу среди парковых аллей, а в декабре выходил на ярмарочные площади, принося с собой весеннее тепло и цветение."
+        },
+        {
+          id: "06",
+          img: "./06.jpg",
+          fallbackImg: "./06.png",
+          name: "Мышонок Перес",
+          x: 35.8,
+          y: 52.8,
+          r: 5.2,
+          desc: "Мышонок Перес (El Ratón Pérez) — самый любимый сказочный герой Мадрида, чья история родилась для юного короля Альфонсо XIII. По преданию, этот воспитанный мышонок живёт в коробке из-под печенья на улице Ареналь и по ночам оставляет детям подарки вместо выпавших молочных зубов."
+        },
+        {
+          id: "07",
+          img: "./07.jpg",
+          fallbackImg: "./07.png",
+          name: "Мадридский кот",
+          x: 53.7,
+          y: 83.9,
+          r: 5.2,
+          desc: "Мадридский кот (El Gato de Madrid) — легендарный символ коренных мадридцев в четвёртом поколении, которых в Испании с гордостью зовут «гатос». Прозвище появилось в XI веке, когда ловкие воины, словно кошки, взобрались по отвесной крепостной стене во время освобождения города."
+        },
+        {
+          id: "08",
+          img: "./08.jpg",
+          fallbackImg: "./08.png",
+          name: "Медведь и земляничное дерево",
+          x: 69.0,
+          y: 51.1,
+          r: 5.4,
+          desc: "Медведь и земляничное дерево (El Oso y el Madroño) — главный геральдический символ Мадрида, украшающий герб города с XIII века. Образ возник после исторического соглашения между городским советом и духовенством о справедливом разделе лесов и пастбищ вокруг растущей столицы."
+        },
+        {
+          id: "09",
+          img: "./09.jpg",
+          fallbackImg: "./09.png",
+          name: "Белая дама",
+          x: 38.9,
+          y: 5.9,
+          r: 5.4,
+          desc: "Белая дама (La Dama Blanca) — призрачная хранительница старых мадридских особняков и крыш вокруг Пласа-Майор. По романтическому преданию, юная дворянка в белоснежном платье поклялась дождаться своего возлюбленного из дальнего похода, и её светлый силуэт до сих пор появляется в зимние ночи."
+        },
+        {
+          id: "10",
+          img: "./10.jpg",
+          fallbackImg: "./10.png",
+          name: "Раймундита",
+          x: 9.4,
+          y: 29.3,
+          r: 5.0,
+          desc: "Раймундита (Raimundita) — героиня самой известной мистической легенды Мадрида, связанной со старинным дворцом Линарес на площади Сибелес. В городских хрониках конца XIX века сохранились рассказы о таинственных голосах и мягком свечении в окнах, хранящих семейную тайну старинного особняка."
+        },
+        {
+          id: "11",
+          img: "./11.jpg",
+          fallbackImg: "./11.png",
+          name: "Духи холма Гарабитас",
+          x: 28.2,
+          y: 4.1,
+          r: 5.2,
+          desc: "Духи холма Гарабитас (Los Espíritus de Garabitas) — лёгкие воздушные создания из преданий о самой высокой точке парка Каса-де-Кампо. В старину верили, что декабрьский ветер с холма Гарабитас приносит над черепичными крышами Мадрида голоса прошлого и предвещает добрые перемены."
+        },
+        {
+          id: "12",
+          img: "./12.jpg",
+          fallbackImg: "./12.png",
+          name: "Голова улицы Кабеса",
+          x: 82.0,
+          y: 80.6,
+          r: 5.4,
+          desc: "Голова улицы Кабеса (La Cabeza) — знаменитая средневековая легенда старинной мадридской улицы Калле-де-ла-Кабеса. Каменный барельеф на фасаде напоминает о предании про свершившееся правосудие, когда голос из корзины на городском рынке выдал страже беглого преступника."
+        },
+        {
+          id: "13",
+          img: "./13.jpg",
+          fallbackImg: "./13.png",
+          name: "Ангел Навальгами",
+          x: 65.2,
+          y: 22.5,
+          r: 5.2,
+          desc: "Ангел Навальгами (El Ángel de Navalgama) — рождественский ангел-хранитель из народных преданий мадридской сьерры. Согласно легенде, в морозные декабрьские ночи он спускается в город, освещая путникам дорогу золотистым фонарём и принося мир в каждый дом."
+        },
+        {
+          id: "14",
+          img: "./14.jpg",
+          fallbackImg: "./14.png",
+          name: "El Gordo",
+          x: 72.8,
+          y: 34.4,
+          r: 5.4,
+          desc: "El Gordo («Эль Гордо») — легендарный дух удачи испанской Рождественской лотереи, которая проводится в Мадриде непрерывно с 1812 года. Утром 22 декабря вся страна слушает, как воспитанники мадридской школы Сан-Ильдефонсо нараспев объявляют заветные выигрышные номера."
+        }
+      ];
+
+      /* Очистка системного выделения текста при касаниях в Android Chrome */
+      function clearBrowserSelection() {
+        try {
+          const sel = window.getSelection && window.getSelection();
+          if (sel && sel.removeAllRanges) {
+            sel.removeAllRanges();
+          }
+        } catch (_err) {
+          /* Игнорируем */
+        }
+      }
+
+      document.addEventListener("touchstart", clearBrowserSelection, { passive: true });
+      document.addEventListener("touchend", clearBrowserSelection, { passive: true });
+      document.addEventListener("click", clearBrowserSelection, true);
+
+      function attachImageFallback(imgEl, fallbackSrc) {
+        imgEl.addEventListener(
+          "error",
+          function () {
+            if (fallbackSrc && imgEl.dataset.fallbackApplied !== "1") {
+              imgEl.dataset.fallbackApplied = "1";
+              imgEl.src = fallbackSrc;
+            }
+          },
+          { once: true }
+        );
+      }
+
+      function readFoundIds() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_FOUND_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_err) {
+          return [];
+        }
+      }
+
+      function saveFoundIds(setObj) {
+        try {
+          window.localStorage.setItem(STORAGE_FOUND_KEY, JSON.stringify(Array.from(setObj)));
+        } catch (_err) {
+          /* Игнорируем ограничения localStorage */
+        }
+      }
+
+      const foundIds = new Set(readFoundIds());
+
+      const state = {
+        naturalRatio: 0.75,
+        triedFallbackMap: false,
+        scale: 1,
+        tx: 0,
+        ty: 0,
+        minScale: 1,
+        maxScale: 3.2,
+        selectedId: null,
+        pingTimer: null,
+        modalOpenedAt: 0,
+        pendingCongratsOnClose: false,
+        pointers: new Map(),
+        isDragging: false,
+        dragMoved: false,
+        dragStartX: 0,
+        dragStartY: 0,
+        dragOriginTx: 0,
+        dragOriginTy: 0,
+        lastTapTime: 0,
+        lastTapX: 0,
+        lastTapY: 0,
+        pinchStartDist: 0,
+        pinchStartScale: 1,
+        pinchCenterX: 0,
+        pinchCenterY: 0,
+        pinchOriginTx: 0,
+        pinchOriginTy: 0
+      };
+
+      const dom = {
+        appRoot: document.getElementById("appRoot"),
+        appHeader: document.getElementById("appHeader"),
+        appFooter: document.getElementById("appFooter"),
+        mapViewport: document.getElementById("mapViewport"),
+        mapInner: document.getElementById("mapInner"),
+        mapImg: document.getElementById("mapImg"),
+        pingRing: document.getElementById("pingRing"),
+        avatarStrip: document.getElementById("avatarStrip"),
+        btnOverview: document.getElementById("btnOverview"),
+        btnHint: document.getElementById("btnHint"),
+        btnOpenFinale: document.getElementById("btnOpenFinale"),
+        legendModal: document.getElementById("legendModal"),
+        modalAvatar: document.getElementById("modalAvatar"),
+        modalTitle: document.getElementById("modalTitle"),
+        modalStory: document.getElementById("modalStory"),
+        btnLegendAction: document.getElementById("btnLegendAction"),
+        congratsModal: document.getElementById("congratsModal"),
+        btnOpenFairHistory: document.getElementById("btnOpenFairHistory"),
+        finaleModal: document.getElementById("finaleModal"),
+        finaleAvatarsGrid: document.getElementById("finaleAvatarsGrid"),
+        finaleReaderBox: document.getElementById("finaleReaderBox"),
+        finaleReaderImg: document.getElementById("finaleReaderImg"),
+        finaleReaderName: document.getElementById("finaleReaderName"),
+        finaleReaderDesc: document.getElementById("finaleReaderDesc"),
+        btnCloseFinale: document.getElementById("btnCloseFinale"),
+        btnResetProgress: document.getElementById("btnResetProgress")
+      };
+
+      function syncTrophyButton() {
+        dom.btnOpenFinale.classList.toggle("is-visible", foundIds.size === LEGENDS.length);
+      }
+
+      /* Синхронизация размеров #mapViewport с доступным экраном и пропорциями ./15.jpg */
+      function updateViewportSize() {
+        const rootRect = dom.appRoot.getBoundingClientRect();
+        const headerH = dom.appHeader.getBoundingClientRect().height || 66;
+        const footerH = dom.appFooter.getBoundingClientRect().height || 58;
+
+        const availW = Math.max(180, rootRect.width - 20);
+        const availH = Math.max(200, rootRect.height - headerH - footerH - 52);
+        const ratio = state.naturalRatio > 0 ? state.naturalRatio : 0.75;
+
+        const targetH = Math.min(availW / ratio, availH);
+        const targetW = targetH * ratio;
+
+        dom.mapViewport.style.width = Math.floor(targetW) + "px";
+        dom.mapViewport.style.height = Math.floor(targetH) + "px";
+        clampAndApplyCamera();
+      }
+
+      updateViewportSize();
+
+      if (typeof ResizeObserver !== "undefined") {
+        const resizeObserver = new ResizeObserver(function () {
+          updateViewportSize();
+        });
+        resizeObserver.observe(dom.appRoot);
+        resizeObserver.observe(dom.appHeader);
+        resizeObserver.observe(dom.appFooter);
+      }
+      window.addEventListener("resize", updateViewportSize);
+
+      function handleMapLoaded() {
+        if (dom.mapImg.naturalWidth > 0 && dom.mapImg.naturalHeight > 0) {
+          const loadedRatio = dom.mapImg.naturalWidth / dom.mapImg.naturalHeight;
+          if (Math.abs(loadedRatio - state.naturalRatio) > 0.002) {
+            state.naturalRatio = loadedRatio;
+            dom.mapViewport.style.aspectRatio = String(loadedRatio);
+            updateViewportSize();
+          }
+        }
+        dom.mapImg.classList.add("is-loaded");
+      }
+
+      dom.mapImg.addEventListener("load", handleMapLoaded);
+
+      dom.mapImg.addEventListener("error", function () {
+        if (!state.triedFallbackMap) {
+          state.triedFallbackMap = true;
+          dom.mapImg.src = "./15.png";
+        }
+      });
+
+      if (dom.mapImg.complete && dom.mapImg.naturalWidth > 0) {
+        handleMapLoaded();
+      }
+
+      function clampAndApplyCamera() {
+        const rect = dom.mapViewport.getBoundingClientRect();
+        const w = rect.width || 1;
+        const h = rect.height || 1;
+
+        state.scale = Math.max(state.minScale, Math.min(state.maxScale, state.scale));
+        if (state.scale <= 1.001) {
+          state.scale = 1;
+          state.tx = 0;
+          state.ty = 0;
+        } else {
+          const minTx = w - w * state.scale;
+          const minTy = h - h * state.scale;
+          state.tx = Math.min(0, Math.max(minTx, state.tx));
+          state.ty = Math.min(0, Math.max(minTy, state.ty));
+        }
+
+        dom.mapInner.style.transform =
+          "translate3d(" + state.tx.toFixed(2) + "px, " + state.ty.toFixed(2) + "px, 0) scale(" + state.scale.toFixed(4) + ")";
+      }
+
+      function resetOverview() {
+        dom.mapInner.classList.remove("is-gesturing");
+        state.scale = 1;
+        state.tx = 0;
+        state.ty = 0;
+        clampAndApplyCamera();
+      }
+
+      function zoomAtPoint(newScale, clientX, clientY) {
+        const rect = dom.mapViewport.getBoundingClientRect();
+        const localX = clientX - rect.left;
+        const localY = clientY - rect.top;
+
+        const clampedScale = Math.max(state.minScale, Math.min(state.maxScale, newScale));
+        const ratio = clampedScale / state.scale;
+
+        state.tx = localX - (localX - state.tx) * ratio;
+        state.ty = localY - (localY - state.ty) * ratio;
+        state.scale = clampedScale;
+        clampAndApplyCamera();
+      }
+
+      function focusCameraOnLegend(item, targetScale) {
+        const rect = dom.mapViewport.getBoundingClientRect();
+        const w = rect.width || 1;
+        const h = rect.height || 1;
+        const clampedScale = Math.max(state.minScale, Math.min(state.maxScale, targetScale || 2.15));
+        const targetPxX = (item.x / 100) * w;
+        const targetPxY = (item.y / 100) * h;
+
+        dom.mapInner.classList.remove("is-gesturing");
+        state.scale = clampedScale;
+        state.tx = w * 0.5 - targetPxX * clampedScale;
+        state.ty = h * 0.5 - targetPxY * clampedScale;
+        clampAndApplyCamera();
+      }
+
+      /* Принудительный сброс единственного маячка #pingRing */
+      function stopPingRing() {
+        if (state.pingTimer) {
+          clearTimeout(state.pingTimer);
+          state.pingTimer = null;
+        }
+        dom.pingRing.classList.remove("is-hint-red", "is-locate-green");
+        dom.pingRing.style.animation = "none";
+        void dom.pingRing.offsetWidth;
+        dom.pingRing.style.animation = "";
+      }
+
+      /* Запуск единственного кругового маячка #pingRing в координатах (x, y) */
+      function triggerSinglePing(item, mode, shouldZoom) {
+        stopPingRing();
+
+        const diameterPct = item.r * 2.2;
+        dom.pingRing.style.left = item.x + "%";
+        dom.pingRing.style.top = item.y + "%";
+        dom.pingRing.style.width = diameterPct + "%";
+        dom.pingRing.style.height = diameterPct + "%";
+
+        void dom.pingRing.offsetWidth;
+
+        if (mode === "red") {
+          dom.pingRing.classList.add("is-hint-red");
+        } else {
+          dom.pingRing.classList.add("is-locate-green");
+        }
+
+        if (shouldZoom) {
+          focusCameraOnLegend(item, 2.15);
+        }
+
+        const durationMs = mode === "green" ? 1280 : 4200;
+        state.pingTimer = setTimeout(function () {
+          stopPingRing();
+        }, durationMs);
+      }
+
+      function spawnMissEffect(clientX, clientY) {
+        const rect = dom.mapViewport.getBoundingClientRect();
+        const localX = (clientX - rect.left - state.tx) / state.scale;
+        const localY = (clientY - rect.top - state.ty) / state.scale;
+        const pctX = (localX / Math.max(1, rect.width)) * 100;
+        const pctY = (localY / Math.max(1, rect.height)) * 100;
+
+        if (pctX < 0 || pctX > 100 || pctY < 0 || pctY > 100) return;
+
+        const ripple = document.createElement("div");
+        ripple.className = "miss-ripple";
+        ripple.style.left = pctX + "%";
+        ripple.style.top = pctY + "%";
+        dom.mapInner.appendChild(ripple);
+        setTimeout(function () {
+          if (ripple.parentNode) ripple.parentNode.removeChild(ripple);
+        }, 450);
+      }
+
+      /* Нижняя лента аватарок #avatarStrip */
+      function renderStrip() {
+        dom.avatarStrip.innerHTML = "";
+
+        LEGENDS.forEach(function (item) {
+          const isFound = foundIds.has(item.id);
+          const isSelected = state.selectedId === item.id;
+
+          const card = document.createElement("button");
+          card.type = "button";
+          card.dataset.id = item.id;
+          card.title = item.name;
+          card.className =
+            "tray-card" +
+            (isFound ? " is-found" : "") +
+            (isSelected ? " is-selected" : "");
+
+          const img = document.createElement("img");
+          img.src = item.img;
+          img.alt = "";
+          attachImageFallback(img, item.fallbackImg);
+          card.appendChild(img);
+
+          card.addEventListener("click", function () {
+            clearBrowserSelection();
+            state.selectedId = item.id;
+            renderStrip();
+
+            if (foundIds.has(item.id)) {
+              /* Найденный герой: плавно наводит карту и запускает 2 зелёные вспышки без открытия справки */
+              triggerSinglePing(item, "green", true);
+            } else {
+              /* Ненайденный герой: только выбирает цель поиска (золотая рамка) без находки и без справки */
+              stopPingRing();
+            }
+          });
+
+          dom.avatarStrip.appendChild(card);
+        });
+      }
+
+      /* Карточка исторической справки героя */
+      function openLegendModal(item, isFinalCharacter) {
+        clearBrowserSelection();
+        state.modalOpenedAt = Date.now();
+        dom.modalAvatar.dataset.fallbackApplied = "0";
+        dom.modalAvatar.src = item.img;
+        dom.modalAvatar.alt = "";
+        attachImageFallback(dom.modalAvatar, item.fallbackImg);
+        dom.modalTitle.textContent = item.name;
+        dom.modalStory.textContent = item.desc;
+        dom.btnLegendAction.textContent = isFinalCharacter ? "Завершить поиск" : "Продолжить поиск";
+        state.pendingCongratsOnClose = Boolean(isFinalCharacter);
+        dom.legendModal.classList.remove("is-hidden");
+      }
+
+      function closeLegendModal() {
+        clearBrowserSelection();
+        dom.legendModal.classList.add("is-hidden");
+        if (state.pendingCongratsOnClose) {
+          state.pendingCongratsOnClose = false;
+          dom.congratsModal.classList.remove("is-hidden");
+        }
+      }
+
+      /* Шаг 3 финала: карточка истории ярмарки с интерактивной сеткой 7x2 */
+      function selectFinaleLegend(item) {
+        clearBrowserSelection();
+        const buttons = dom.finaleAvatarsGrid.querySelectorAll(".finale-avatar-btn");
+        buttons.forEach(function (btn) {
+          btn.classList.toggle("is-active", btn.dataset.id === item.id);
+        });
+
+        dom.finaleReaderImg.dataset.fallbackApplied = "0";
+        dom.finaleReaderImg.src = item.img;
+        dom.finaleReaderImg.alt = "";
+        attachImageFallback(dom.finaleReaderImg, item.fallbackImg);
+        dom.finaleReaderName.textContent = item.name;
+        dom.finaleReaderDesc.textContent = item.desc;
+        dom.finaleReaderBox.classList.remove("is-hidden");
+      }
+
+      function openFinaleModal() {
+        clearBrowserSelection();
+        dom.congratsModal.classList.add("is-hidden");
+        dom.finaleAvatarsGrid.innerHTML = "";
+        dom.finaleReaderBox.classList.add("is-hidden");
+
+        LEGENDS.forEach(function (item) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "finale-avatar-btn";
+          btn.dataset.id = item.id;
+          btn.title = item.name;
+
+          const img = document.createElement("img");
+          img.src = item.img;
+          img.alt = "";
+          attachImageFallback(img, item.fallbackImg);
+          btn.appendChild(img);
+
+          btn.addEventListener("click", function () {
+            selectFinaleLegend(item);
+          });
+
+          dom.finaleAvatarsGrid.appendChild(btn);
+        });
+
+        dom.finaleModal.classList.remove("is-hidden");
+      }
+
+      /* Проверка попадания при коротком тапе по карте */
+      function handleMapTap(clientX, clientY) {
+        clearBrowserSelection();
+        const rect = dom.mapViewport.getBoundingClientRect();
+        const w = rect.width || 1;
+        const h = rect.height || 1;
+        const aspect = w / h;
+
+        const localX = (clientX - rect.left - state.tx) / state.scale;
+        const localY = (clientY - rect.top - state.ty) / state.scale;
+        const pctX = (localX / w) * 100;
+        const pctY = (localY / h) * 100;
+
+        /* 1. Ищем ближайшего ненайденного персонажа в пределах hitR = Math.max(r * 1.35, 6.8) */
+        let unfoundMatch = null;
+        let bestUnfoundDist = Infinity;
+
+        LEGENDS.forEach(function (item) {
+          if (foundIds.has(item.id)) return;
+          const hitR = Math.max(item.r * 1.35, 6.8);
+          const dx = pctX - item.x;
+          const dy = (pctY - item.y) / aspect;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist <= hitR && dist < bestUnfoundDist) {
+            bestUnfoundDist = dist;
+            unfoundMatch = item;
+          }
+        });
+
+        if (unfoundMatch) {
+          foundIds.add(unfoundMatch.id);
+          saveFoundIds(foundIds);
+          state.selectedId = unfoundMatch.id;
+          syncTrophyButton();
+          renderStrip();
+          triggerSinglePing(unfoundMatch, "green", false);
+
+          const isFourteenth = foundIds.size === LEGENDS.length;
+          openLegendModal(unfoundMatch, isFourteenth);
+          return;
+        }
+
+        /* 2. Если попали по уже найденному персонажу на карте — показываем его справку */
+        let foundMatch = null;
+        let bestFoundDist = Infinity;
+
+        LEGENDS.forEach(function (item) {
+          if (!foundIds.has(item.id)) return;
+          const hitR = Math.max(item.r * 1.35, 6.8);
+          const dx = pctX - item.x;
+          const dy = (pctY - item.y) / aspect;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist <= hitR && dist < bestFoundDist) {
+            bestFoundDist = dist;
+            foundMatch = item;
+          }
+        });
+
+        if (foundMatch) {
+          state.selectedId = foundMatch.id;
+          renderStrip();
+          triggerSinglePing(foundMatch, "green", false);
+          openLegendModal(foundMatch, false);
+          return;
+        }
+
+        spawnMissEffect(clientX, clientY);
+      }
+
+      /* Жесты перетаскивания (pan), масштабирования (pinch-to-zoom) и двойного тапа */
+      dom.mapViewport.addEventListener("pointerdown", function (e) {
+        dom.mapInner.classList.add("is-gesturing");
+        state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (state.pointers.size === 1) {
+          state.isDragging = true;
+          state.dragMoved = false;
+          state.dragStartX = e.clientX;
+          state.dragStartY = e.clientY;
+          state.dragOriginTx = state.tx;
+          state.dragOriginTy = state.ty;
+        } else if (state.pointers.size === 2) {
+          state.isDragging = false;
+          state.dragMoved = true;
+          const pts = Array.from(state.pointers.values());
+          state.pinchStartDist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+          state.pinchStartScale = state.scale;
+          const rect = dom.mapViewport.getBoundingClientRect();
+          state.pinchCenterX = (pts[0].x + pts[1].x) / 2 - rect.left;
+          state.pinchCenterY = (pts[0].y + pts[1].y) / 2 - rect.top;
+          state.pinchOriginTx = state.tx;
+          state.pinchOriginTy = state.ty;
+        }
+      });
+
+      dom.mapViewport.addEventListener("pointermove", function (e) {
+        if (!state.pointers.has(e.pointerId)) return;
+        state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (state.pointers.size === 2) {
+          const pts = Array.from(state.pointers.values());
+          const dist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+          const nextScale = Math.max(state.minScale, Math.min(state.maxScale, state.pinchStartScale * (dist / state.pinchStartDist)));
+          const ratio = nextScale / state.pinchStartScale;
+          state.scale = nextScale;
+          state.tx = state.pinchCenterX - (state.pinchCenterX - state.pinchOriginTx) * ratio;
+          state.ty = state.pinchCenterY - (state.pinchCenterY - state.pinchOriginTy) * ratio;
+          clampAndApplyCamera();
+          return;
+        }
+
+        if (state.pointers.size === 1 && state.isDragging) {
+          const dx = e.clientX - state.dragStartX;
+          const dy = e.clientY - state.dragStartY;
+          const movedDist = Math.hypot(dx, dy);
+
+          if (movedDist > 12) {
+            state.dragMoved = true;
+          }
+
+          if (state.dragMoved && state.scale > 1) {
+            state.tx = state.dragOriginTx + dx;
+            state.ty = state.dragOriginTy + dy;
+            clampAndApplyCamera();
+          }
+        }
+      });
+
+      function finishViewportPointer(e) {
+        const dx = e.clientX - state.dragStartX;
+        const dy = e.clientY - state.dragStartY;
+        const movedDist = Math.hypot(dx, dy);
+        const wasTap = state.pointers.size === 1 && state.isDragging && !state.dragMoved && movedDist <= 12;
+
+        state.pointers.delete(e.pointerId);
+
+        if (state.pointers.size === 0) {
+          state.isDragging = false;
+          dom.mapInner.classList.remove("is-gesturing");
+        }
+
+        if (wasTap && e.type === "pointerup") {
+          const now = Date.now();
+          const distFromLastTap = Math.hypot(e.clientX - state.lastTapX, e.clientY - state.lastTapY);
+
+          if (now - state.lastTapTime < 280 && distFromLastTap < 28) {
+            state.lastTapTime = 0;
+            dom.mapInner.classList.remove("is-gesturing");
+            if (state.scale > 1.15) {
+              resetOverview();
+            } else {
+              zoomAtPoint(2.15, e.clientX, e.clientY);
+            }
+            return;
+          }
+
+          state.lastTapTime = now;
+          state.lastTapX = e.clientX;
+          state.lastTapY = e.clientY;
+          handleMapTap(e.clientX, e.clientY);
+        }
+      }
+
+      dom.mapViewport.addEventListener("pointerup", finishViewportPointer);
+      dom.mapViewport.addEventListener("pointercancel", finishViewportPointer);
+
+      dom.mapViewport.addEventListener(
+        "wheel",
+        function (e) {
+          e.preventDefault();
+          dom.mapInner.classList.remove("is-gesturing");
+          const factor = e.deltaY < 0 ? 1.18 : 0.85;
+          zoomAtPoint(state.scale * factor, e.clientX, e.clientY);
+        },
+        { passive: false }
+      );
+
+      /* Кнопка «Обзор» */
+      dom.btnOverview.addEventListener("click", function () {
+        resetOverview();
+      });
+
+      /* Кнопка «Подсказка» */
+      dom.btnHint.addEventListener("click", function () {
+        const remaining = LEGENDS.filter(function (item) {
+          return !foundIds.has(item.id);
+        });
+        if (remaining.length === 0) {
+          openFinaleModal();
+          return;
+        }
+
+        let target = null;
+        if (state.selectedId && !foundIds.has(state.selectedId)) {
+          target = remaining.find(function (item) {
+            return item.id === state.selectedId;
+          });
+        }
+        if (!target) {
+          target = remaining[0];
+        }
+
+        state.selectedId = target.id;
+        renderStrip();
+        triggerSinglePing(target, "red", true);
+      });
+
+      dom.btnLegendAction.addEventListener("click", closeLegendModal);
+
+      /* Защита от мгновенного закрытия подложки в первые 260мс после открытия */
+      dom.legendModal.addEventListener("click", function (e) {
+        if (e.target === dom.legendModal && Date.now() - state.modalOpenedAt > 260) {
+          closeLegendModal();
+        }
+      });
+
+      dom.btnOpenFairHistory.addEventListener("click", openFinaleModal);
+      dom.btnOpenFinale.addEventListener("click", openFinaleModal);
+
+      dom.btnCloseFinale.addEventListener("click", function () {
+        dom.finaleModal.classList.add("is-hidden");
+      });
+
+      dom.finaleModal.addEventListener("click", function (e) {
+        if (e.target === dom.finaleModal) {
+          dom.finaleModal.classList.add("is-hidden");
+        }
+      });
+
+      dom.btnResetProgress.addEventListener("click", function () {
+        foundIds.clear();
+        saveFoundIds(foundIds);
+        state.selectedId = null;
+        state.pendingCongratsOnClose = false;
+        syncTrophyButton();
+        stopPingRing();
+        resetOverview();
+        renderStrip();
+        dom.congratsModal.classList.add("is-hidden");
+        dom.finaleModal.classList.add("is-hidden");
+      });
+
+      /* Инициализация */
+      renderStrip();
+      syncTrophyButton();
+      updateViewportSize();
+    })();
+  </script>
+</body>
+</html>
