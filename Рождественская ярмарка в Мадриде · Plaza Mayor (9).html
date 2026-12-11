@@ -1,0 +1,247 @@
+<!-- ... existing code ... -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Рождественская ярмарка в Мадриде · Plaza Mayor</title>
+  <link rel="preload" as="image" href="./15.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<!-- ... existing code ... -->
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      max-height: 100dvh;
+      width: 100%;
+      background: linear-gradient(180deg, #12100e 0%, #15120f 52%, #181512 100%);
+      background-color: #12100e;
+      color: var(--ink-cream);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow: hidden;
+    }
+
+    /* Тонкий округлый каллиграфический заголовок в #f3d494 строго в две строки */
+<!-- ... existing code ... -->
+    /* Сцена панорамы с пропорциями 15.jpg, без обрезки и без прокрутки всей страницы */
+    .stage-wrapper {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .stage-frame {
+      position: relative;
+      width: auto;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 1.15rem;
+      overflow: hidden;
+      background: #181512;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.58);
+      touch-action: none;
+      user-select: none;
+    }
+
+    .camera-layer {
+<!-- ... existing code ... -->
+  </style>
+</head>
+<body>
+  <div id="appRoot" class="h-dvh max-h-dvh w-full flex flex-col justify-between max-w-2xl mx-auto px-3 pt-2.5 pb-2 gap-1.5 overflow-hidden">
+    <!-- Шапка: двухстрочный каллиграфический заголовок в #f3d494 и рождественская ёлка без рамки -->
+    <header class="flex items-center justify-between gap-2.5 min-w-0 shrink-0">
+<!-- ... existing code ... -->
+    <!-- Панель управления: полупрозрачные кнопки «Обзор» и «Подсказка» -->
+    <div class="flex flex-wrap items-center justify-between gap-1.5 px-0.5 shrink-0">
+      <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+<!-- ... existing code ... -->
+    <!-- Сцена с панорамированием и масштабированием, вписанная в доступную высоту экрана -->
+    <section class="stage-wrapper">
+      <div id="stageFrame" class="stage-frame">
+        <div id="cameraLayer" class="camera-layer">
+          <canvas id="sceneCanvas" class="scene-canvas"></canvas>
+          <div id="zonesLayer" class="zones-layer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Компактная панель калибровки в режиме автора -->
+    <div id="authorQuickCalibBar" class="author-panel-only rounded-2xl bg-[#1e1518]/95 border border-[#f3d494]/28 p-2 space-y-1 shrink-0">
+<!-- ... existing code ... -->
+      try {
+        const STORAGE_FOUND_KEY = "madrid_plaza_mayor_found_v12";
+        const STORAGE_COORDS_KEY = "madrid_plaza_mayor_coords_v12";
+        const STORAGE_AVATARS_KEY = "madrid_plaza_mayor_avatars_v12";
+
+        /* Очищаем ключи старых версий, чтобы устаревшие координаты не перекрывали эталонные */
+        try {
+          [
+            "madrid_plaza_mayor_coords_v1",
+            "madrid_plaza_mayor_coords_v2",
+            "madrid_plaza_mayor_coords_v3",
+            "madrid_plaza_mayor_coords_v4",
+            "madrid_plaza_mayor_coords_v5",
+            "madrid_plaza_mayor_coords_v6",
+            "madrid_plaza_mayor_coords_v7",
+            "madrid_plaza_mayor_coords_v8",
+            "madrid_plaza_mayor_coords_v9",
+            "madrid_plaza_mayor_coords_v10",
+            "madrid_plaza_mayor_coords_v11"
+          ].forEach(function (oldKey) {
+            window.localStorage.removeItem(oldKey);
+          });
+        } catch (_err) {
+          /* Игнорируем */
+        }
+
+        /* Ровно 14 мадридских легенд с эталонными координатами X, Y, r (%) */
+        const LEGENDS = [
+<!-- ... existing code ... -->
+        const savedCoords = loadJsonStorage(STORAGE_COORDS_KEY, {});
+        const savedAvatars = loadJsonStorage(STORAGE_AVATARS_KEY, {});
+        const savedFoundArr = loadJsonStorage(STORAGE_FOUND_KEY, []);
+
+        /* Применяем сохранённые координаты только если они были явно изменены в актуальной версии */
+        LEGENDS.forEach(function (item) {
+          const override = savedCoords[item.id];
+          if (override && override.manual === true) {
+            if (typeof override.x === "number" && !Number.isNaN(override.x)) item.x = override.x;
+            if (typeof override.y === "number" && !Number.isNaN(override.y)) item.y = override.y;
+            if (typeof override.r === "number" && !Number.isNaN(override.r)) item.r = override.r;
+          }
+        });
+<!-- ... existing code ... -->
+        function commitAndPersistCoords(customMessage) {
+          const map = {};
+          LEGENDS.forEach(function (item) {
+            item.x = Number(Math.max(0, Math.min(100, item.x)).toFixed(1));
+            item.y = Number(Math.max(0, Math.min(100, item.y)).toFixed(1));
+            item.r = Number(Math.max(1.5, Math.min(25, item.r)).toFixed(1));
+            map[item.id] = {
+              x: item.x,
+              y: item.y,
+              r: item.r,
+              manual: item.id === state.selectedCalibId || Boolean(savedCoords[item.id] && savedCoords[item.id].manual)
+            };
+          });
+          saveJsonStorage(STORAGE_COORDS_KEY, map);
+          updateExportTextarea();
+<!-- ... existing code ... -->
+        function syncStageAspectToImage() {
+          if (!dom.stageFrame) return;
+          if (state.bgLoaded && state.bgImage && state.bgImage.naturalWidth && state.bgImage.naturalHeight) {
+            dom.stageFrame.style.aspectRatio = state.bgImage.naturalWidth + " / " + state.bgImage.naturalHeight;
+          } else {
+            dom.stageFrame.style.aspectRatio = "3 / 4";
+          }
+        }
+
+        function drawDarkLoadingBackdrop(ctx, w, h) {
+          const grad = ctx.createLinearGradient(0, 0, 0, h);
+          grad.addColorStop(0, "#12100e");
+          grad.addColorStop(0.55, "#15120f");
+          grad.addColorStop(1, "#181512");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        function renderSceneCanvas() {
+          syncStageAspectToImage();
+          const rect = dom.stageFrame.getBoundingClientRect();
+          const w = Math.max(240, Math.round(rect.width || 360));
+          const h = Math.max(300, Math.round(rect.height || 480));
+          const nativeDpr = window.devicePixelRatio || 1;
+
+          let targetPixelW = Math.round(w * Math.min(nativeDpr, 3));
+          let targetPixelH = Math.round(h * Math.min(nativeDpr, 3));
+
+          if (state.bgLoaded && state.bgImage && state.bgImage.naturalWidth && state.bgImage.naturalHeight) {
+            const imgW = state.bgImage.naturalWidth;
+            const imgH = state.bgImage.naturalHeight;
+            const maxDim = 4096;
+            const clampRatio = Math.min(1, maxDim / Math.max(imgW, imgH));
+            targetPixelW = Math.max(targetPixelW, Math.round(imgW * clampRatio));
+            targetPixelH = Math.max(targetPixelH, Math.round(imgH * clampRatio));
+          }
+
+          dom.sceneCanvas.width = targetPixelW;
+          dom.sceneCanvas.height = targetPixelH;
+
+          const ctx = dom.sceneCanvas.getContext("2d", { alpha: false });
+          if (!ctx) return;
+
+          ctx.save();
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+
+          if (state.bgLoaded && state.bgImage) {
+            ctx.drawImage(state.bgImage, 0, 0, targetPixelW, targetPixelH);
+          } else {
+            const scaleX = targetPixelW / w;
+            const scaleY = targetPixelH / h;
+            ctx.scale(scaleX, scaleY);
+            drawDarkLoadingBackdrop(ctx, w, h);
+          }
+
+          ctx.restore();
+          applyCameraNow();
+        }
+
+        function applyUploadedPanoramaFile(file) {
+          if (!file) return;
+          if (state.bgObjectUrl) {
+            try {
+              URL.revokeObjectURL(state.bgObjectUrl);
+            } catch (_err) {
+              /* Игнорируем */
+            }
+            state.bgObjectUrl = null;
+          }
+          const objectUrl = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = function () {
+            state.bgObjectUrl = objectUrl;
+            state.bgImage = img;
+            state.bgLoaded = true;
+            resetOverview();
+            renderSceneCanvas();
+            renderZonesOverlay();
+            showToast("Карта загружена (" + img.naturalWidth + "×" + img.naturalHeight + ")");
+          };
+          img.onerror = function () {
+            URL.revokeObjectURL(objectUrl);
+            showToast("Не удалось открыть файл изображения");
+          };
+          img.src = objectUrl;
+        }
+
+        function attemptLoadDefaultPanorama() {
+          const tryCandidate = function (srcList, idx) {
+            if (idx >= srcList.length) {
+              state.bgLoaded = false;
+              renderSceneCanvas();
+              if (dom.sceneCanvas) dom.sceneCanvas.classList.add("is-ready");
+              return;
+            }
+            const img = new Image();
+            img.onload = function () {
+              state.bgImage = img;
+              state.bgLoaded = true;
+              renderSceneCanvas();
+              renderZonesOverlay();
+              if (dom.sceneCanvas) dom.sceneCanvas.classList.add("is-ready");
+            };
+            img.onerror = function () {
+              tryCandidate(srcList, idx + 1);
+            };
+            img.src = srcList[idx];
+          };
+          tryCandidate(["./15.jpg", "./15.png"], 0);
+        }
+<!-- ... existing code ... -->
