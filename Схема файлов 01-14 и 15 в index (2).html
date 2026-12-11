@@ -1,0 +1,2230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Рождественская ярмарка в Мадриде · Plaza Mayor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bad+Script&family=Caveat:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Marck+Script&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Единый тёплый тёмный градиентный фон (#110d0e -> #161012 -> #181214) */
+    :root {
+      --bg-top: #110d0e;
+      --bg-mid: #161012;
+      --bg-bot: #181214;
+      --surface-slot: rgba(34, 25, 27, 0.88);
+      --surface-modal: rgba(31, 22, 24, 0.98);
+      --ink-gold: #f3d494;
+      --ink-cream: #f8efe0;
+      --ink-muted: #c7b2a4;
+      --border-soft: rgba(243, 212, 148, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      width: 100%;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+      background-color: #110d0e;
+      color: var(--ink-cream);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Тонкий округлый каллиграфический заголовок в #f3d494 строго в две строки */
+    .calligraphy-heading {
+      font-family: "Marck Script", "Bad Script", "Caveat", cursive;
+      font-weight: 400;
+      font-style: normal;
+      color: var(--ink-gold);
+      line-height: 1.15;
+      letter-spacing: 0.01em;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.78);
+      margin: 0;
+      max-width: 100%;
+    }
+
+    .calligraphy-line {
+      display: block;
+      font-size: clamp(23px, 5.7vw, 37px);
+      color: var(--ink-gold);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    /* Многоярусная рождественская ёлка справа сверху без рамки и кнопки */
+    .tree-trigger {
+      flex: 0 0 auto;
+      background: transparent !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      padding: 2px 0 2px 8px;
+      margin: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .tree-trigger:hover {
+      transform: scale(1.06) rotate(-1.5deg);
+    }
+
+    .tree-trigger:focus,
+    .tree-trigger:active {
+      outline: none;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+
+    body.author-mode .tree-trigger {
+      filter: drop-shadow(0 0 12px rgba(243, 212, 148, 0.85));
+    }
+
+    .tree-svg {
+      width: 44px;
+      height: 56px;
+      display: block;
+      overflow: visible;
+    }
+
+    /* Единый полупрозрачный стиль кнопок «Обзор» и «Подсказка» */
+    .glass-action-btn {
+      padding: 0.42rem 0.9rem;
+      border-radius: 0.85rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(243, 212, 148, 0.22);
+      color: var(--ink-cream);
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+    }
+
+    .glass-action-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(243, 212, 148, 0.4);
+    }
+
+    .glass-action-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Сцена панорамы 3:4 с плавным масштабированием и панорамированием */
+    .stage-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      max-height: 65vh;
+      min-height: 300px;
+      border-radius: 1.2rem;
+      overflow: hidden;
+      background: #181214;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58);
+      touch-action: none;
+      user-select: none;
+    }
+
+    .camera-layer {
+      position: absolute;
+      inset: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    .scene-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .zones-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .zone-marker {
+      position: absolute;
+      transform: translate3d(-50%, -50%, 0);
+      border-radius: 9999px;
+      pointer-events: none;
+      will-change: left, top;
+    }
+
+    .zone-marker.is-found {
+      border: 2.5px solid rgba(74, 222, 128, 0.92);
+      background: rgba(34, 197, 94, 0.15);
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.4);
+    }
+
+    @keyframes greenPulseBlink {
+      0%, 100% {
+        border-color: rgba(74, 222, 128, 0.95);
+        background: rgba(34, 197, 94, 0.16);
+        box-shadow: 0 0 14px rgba(34, 197, 94, 0.45);
+        transform: translate3d(-50%, -50%, 0) scale(1);
+      }
+      50% {
+        border-color: rgba(134, 239, 172, 1);
+        background: rgba(74, 222, 128, 0.34);
+        box-shadow: 0 0 26px rgba(74, 222, 128, 0.9);
+        transform: translate3d(-50%, -50%, 0) scale(1.1);
+      }
+    }
+
+    .zone-marker.is-found.is-pulsing-green {
+      border: 3px solid rgba(134, 239, 172, 1);
+      background: rgba(74, 222, 128, 0.28);
+      animation: greenPulseBlink 0.78s ease-in-out infinite;
+    }
+
+    @keyframes brightHintDashPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.45), 0 0 20px rgba(255, 90, 95, 0.9), inset 0 0 12px rgba(255, 214, 102, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.75), 0 0 32px rgba(255, 90, 95, 1), inset 0 0 18px rgba(255, 214, 102, 0.55);
+      }
+    }
+
+    .zone-marker.is-hint {
+      border: 3.5px dashed #ff4d5a;
+      background: rgba(255, 209, 102, 0.24);
+      animation: brightHintDashPulse 1.05s ease-in-out infinite;
+      z-index: 9;
+    }
+
+    .zone-marker.is-calib {
+      border: 2px solid rgba(125, 211, 252, 0.75);
+      background: rgba(56, 189, 248, 0.12);
+      pointer-events: auto;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .zone-marker.is-calib.is-selected {
+      border: 2.5px solid #f3d494;
+      background: rgba(243, 212, 148, 0.24);
+      box-shadow: 0 0 0 3px rgba(243, 212, 148, 0.32), 0 0 18px rgba(243, 212, 148, 0.55);
+      z-index: 12;
+    }
+
+    .zone-marker.is-calib:active {
+      cursor: grabbing;
+    }
+
+    .zone-marker-label {
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translate3d(-50%, 4px, 0);
+      white-space: nowrap;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.15;
+      padding: 2px 6px;
+      border-radius: 9999px;
+      background: rgba(17, 13, 14, 0.92);
+      color: var(--ink-cream);
+      border: 1px solid rgba(243, 212, 148, 0.42);
+      pointer-events: none;
+    }
+
+    .zone-marker.is-selected .zone-marker-label {
+      background: #f3d494;
+      color: #161012;
+      border-color: #f8efe0;
+    }
+
+    @keyframes softHintPulse {
+      0%, 100% {
+        box-shadow: 0 0 12px rgba(243, 212, 148, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 24px rgba(243, 212, 148, 0.78);
+      }
+    }
+
+    /* Компактный зазор и крупная горизонтальная полоса символов внизу */
+    .symbols-strip {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: visible;
+      padding: 2px 4px 5px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(243, 212, 148, 0.35) transparent;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+      touch-action: pan-x;
+    }
+
+    .symbols-strip::-webkit-scrollbar {
+      height: 5px;
+    }
+
+    .symbols-strip::-webkit-scrollbar-thumb {
+      background: rgba(243, 212, 148, 0.35);
+      border-radius: 9999px;
+    }
+
+    .symbol-slot {
+      position: relative;
+      flex: 0 0 auto;
+      width: 60px;
+      height: 60px;
+      border-radius: 1.05rem;
+      background: var(--surface-slot);
+      border: 1.5px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    @media (min-width: 480px) {
+      .symbol-slot {
+        width: 66px;
+        height: 66px;
+        border-radius: 1.15rem;
+      }
+    }
+
+    .symbol-slot:hover {
+      transform: translateY(-2px);
+      border-color: rgba(243, 212, 148, 0.55);
+    }
+
+    .symbol-slot.is-found {
+      border-color: rgba(74, 222, 128, 0.9);
+      background: rgba(34, 197, 94, 0.16);
+    }
+
+    .symbol-slot.is-referenced {
+      border-color: var(--ink-gold);
+      background: rgba(243, 212, 148, 0.18);
+      box-shadow: 0 0 14px rgba(243, 212, 148, 0.36);
+    }
+
+    .symbol-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      object-fit: cover;
+      display: block;
+      padding: 3px;
+    }
+
+    .found-tick {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #140f10;
+    }
+
+    .symbol-slot.is-found .found-tick {
+      display: flex;
+    }
+
+    /* Элементы режима автора */
+    .author-only {
+      display: none !important;
+    }
+
+    body.author-mode .author-only {
+      display: inline-flex !important;
+    }
+
+    .author-panel-only {
+      display: none !important;
+    }
+
+    body.author-mode .author-panel-only {
+      display: block !important;
+    }
+
+    .slot-upload-plus {
+      position: absolute;
+      bottom: -4px;
+      right: -4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #f3d494;
+      color: #161012;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1;
+      border: 2px solid #140f10;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    /* Модальные окна */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(11, 8, 9, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 560px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--surface-modal);
+      border: 1px solid var(--border-soft);
+      border-radius: 1.4rem;
+      padding: 18px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
+    }
+  </style>
+</head>
+<body>
+  <div id="appRoot" class="min-h-screen w-full flex flex-col justify-between max-w-2xl mx-auto px-3 pt-2 pb-1.5 gap-1 overflow-x-hidden">
+    <!-- Шапка: двухстрочный каллиграфический заголовок в #f3d494 и рождественская ёлка без рамки -->
+    <header class="flex items-center justify-between gap-3 min-w-0">
+      <div class="flex-1 min-w-0 text-center">
+        <h1 class="calligraphy-heading">
+          <span class="calligraphy-line">Рождественская ярмарка</span>
+          <span class="calligraphy-line">в Мадриде · Plaza Mayor</span>
+        </h1>
+      </div>
+
+      <button
+        id="christmasTreeTrigger"
+        type="button"
+        class="tree-trigger shrink-0"
+        aria-label="Рождественская ёлка"
+        title="Двойной клик или быстрое двойное/тройное касание — режим автора"
+      >
+        <svg viewBox="0 0 64 78" class="tree-svg" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="treeBranchGrad" x1="32" y1="12" x2="32" y2="65" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#3a966a" />
+              <stop offset="55%" stop-color="#226847" />
+              <stop offset="100%" stop-color="#14442e" />
+            </linearGradient>
+            <linearGradient id="treeWoodGrad" x1="27" y1="64" x2="37" y2="74" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#9e643c" />
+              <stop offset="100%" stop-color="#5d381e" />
+            </linearGradient>
+          </defs>
+          <!-- Ствол -->
+          <path d="M27.5 64 Q32 63 36.5 64 L35.8 73.5 Q32 74.5 28.2 73.5 Z" fill="url(#treeWoodGrad)" />
+          <!-- Нижний ярус -->
+          <path d="M32 38 C22 43, 11 51, 8 61 C15 64, 23.5 65, 32 65 C40.5 65, 49 64, 56 61 C53 51, 42 43, 32 38 Z" fill="url(#treeBranchGrad)" />
+          <!-- Средний ярус -->
+          <path d="M32 25 C23.5 30, 14.5 37, 12 45 C18.5 47.5, 25 48.5, 32 48.5 C39 48.5, 45.5 47.5, 52 45 C49.5 37, 40.5 30, 32 25 Z" fill="url(#treeBranchGrad)" />
+          <!-- Верхний ярус -->
+          <path d="M32 13.5 C25.5 18, 19.5 24, 17.5 31 C22.2 32.8, 27 33.6, 32 33.6 C37 33.6, 41.8 32.8, 46.5 31 C44.5 24, 38.5 18, 32 13.5 Z" fill="url(#treeBranchGrad)" />
+          <!-- Гирлянды -->
+          <path d="M22.5 27 Q32 31 41.5 27" stroke="#f3d494" stroke-width="1.35" stroke-linecap="round" opacity="0.88" />
+          <path d="M17.5 40 Q32 45.5 46.5 40" stroke="#f3d494" stroke-width="1.45" stroke-linecap="round" opacity="0.88" />
+          <path d="M13 55 Q32 61.5 51 55" stroke="#f3d494" stroke-width="1.55" stroke-linecap="round" opacity="0.88" />
+          <!-- Шары и огоньки -->
+          <circle cx="25" cy="23.5" r="2.2" fill="#ef4444" />
+          <circle cx="39" cy="25" r="2.2" fill="#fbbf24" />
+          <circle cx="32" cy="31" r="2" fill="#fde68a" />
+          <circle cx="20.5" cy="43" r="2.5" fill="#fbbf24" />
+          <circle cx="32" cy="45" r="2.4" fill="#ef4444" />
+          <circle cx="43.5" cy="42.5" r="2.5" fill="#fde68a" />
+          <circle cx="16.5" cy="58" r="2.7" fill="#ef4444" />
+          <circle cx="27.5" cy="60" r="2.4" fill="#fde68a" />
+          <circle cx="37.5" cy="59.5" r="2.6" fill="#fbbf24" />
+          <circle cx="47.5" cy="57" r="2.7" fill="#ef4444" />
+          <!-- Верхушка-звезда -->
+          <path d="M32 3 L34.2 7.8 L39.3 8.4 L35.5 11.9 L36.5 17 L32 14.4 L27.5 17 L28.5 11.9 L24.7 8.4 L29.8 7.8 Z" fill="#fde68a" stroke="#f59e0b" stroke-width="0.9" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- Панель управления: полупрозрачные кнопки «Обзор» и «Подсказка» -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
+      <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+        <div id="authorStatusBadge" class="author-only items-center gap-2 text-xs text-[#f3d494] bg-white/10 border border-[#f3d494]/35 px-2.5 py-1 rounded-full">
+          <span>Режим автора</span>
+          <button id="exitAuthorModeBtn" type="button" class="underline font-semibold text-[#f8efe0] cursor-pointer">Выйти</button>
+        </div>
+        <div id="toastBanner" class="text-xs text-[#f3d494]/95 truncate max-w-[230px] sm:max-w-[340px]"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 ml-auto">
+        <button id="overviewBtn" type="button" class="glass-action-btn">Обзор</button>
+        <button id="hintBtn" type="button" class="glass-action-btn">Подсказка</button>
+        <button id="openAuthorModalBtn" type="button" class="author-only glass-action-btn">Калибровка</button>
+      </div>
+    </div>
+
+    <!-- Сцена 3:4 с панорамированием и масштабированием -->
+    <section class="w-full">
+      <div id="stageFrame" class="stage-frame">
+        <div id="cameraLayer" class="camera-layer">
+          <canvas id="sceneCanvas" class="scene-canvas"></canvas>
+          <div id="zonesLayer" class="zones-layer"></div>
+        </div>
+      </div>
+
+      <!-- Панель калибровки в режиме автора -->
+      <div id="authorQuickCalibBar" class="author-panel-only mt-1.5 rounded-2xl bg-[#1e1518]/95 border border-[#f3d494]/28 p-2 space-y-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <select id="quickCalibSelect" class="bg-[#120d0e] border border-white/15 rounded-xl px-2.5 py-1 text-xs text-[#f8efe0] flex-1 min-w-[150px]"></select>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs text-[#f3d494] cursor-pointer">
+            <span>Фон</span>
+            <input id="quickBgFileInput" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="centerSelectedToViewBtn" type="button" class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/15 border border-[#f3d494]/30 text-xs font-semibold text-[#f3d494] cursor-pointer">
+            Центрировать на вид
+          </button>
+          <button id="quickSaveCoordsBtn" type="button" class="px-2.5 py-1 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-xs font-semibold text-emerald-200 cursor-pointer">
+            Сохранить
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
+          <div class="flex items-center gap-1">
+            <span class="text-[#c7b2a4] font-semibold">X:</span>
+            <button type="button" data-nudge-axis="x" data-nudge-delta="-1" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/15 text-[#f8efe0] cursor-pointer">-1%</button>
+            <button type="button" data-nudge-axis="x" data-nudge-delta="-0.2" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/15 text-[#f8efe0] cursor-pointer">-0.2%</button>
+            <span id="quickCoordXLabel" class="font-mono text-[#f3d494] min-w-[44px] text-center">0.0%</span>
+            <button type="button" data-nudge-axis="x" data-nudge-delta="0.2" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/15 text-[#f8efe0] cursor-pointer">+0.2%</button>
+            <button type="button" data-nudge-axis="x" data-nudge-delta="1" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/15 text-[#f8efe0] cursor-pointer">+1%</button>
+          </div>
+
+          <div class="flex items-center gap-1">
+            <span class="text-[#c7b2a4] font-semibold">Y:</span>
+            <button type="button" data-nudge-axis="y" data-nudge-delta="-1" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/15 text-[#f8efe0] cursor-pointer">-1%</button>
+            <button type="button" data-nudge-axis="y" data-nudge-delta="-0.2" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/15 text-[#f8efe0] cursor-pointer">-0.2%</button>
+            <span id="quickCoordYLabel" class="font-mono text-[#f3d494] min-w-[44px] text-center">0.0%</span>
+            <button type="button" data-nudge-axis="y" data-nudge-delta="0.2" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/15 text-[#f8efe0] cursor-pointer">+0.2%</button>
+            <button type="button" data-nudge-axis="y" data-nudge-delta="1" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/15 text-[#f8efe0] cursor-pointer">+1%</button>
+          </div>
+        </div>
+
+        <div id="calibConfirmLabel" class="text-[11px] text-emerald-300/95 min-h-[16px]"></div>
+      </div>
+    </section>
+
+    <!-- Компактная нижняя полоса символов с уменьшенным зазором -->
+    <footer class="w-full mt-0.5">
+      <div id="symbolsStrip" class="symbols-strip" aria-label="Персонажи и легенды Plaza Mayor"></div>
+    </footer>
+  </div>
+
+  <!-- Модальное окно легенды / персонажа -->
+  <div id="legendModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="legendTitle">
+    <div class="modal-panel">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <img id="legendAvatarImg" src="" alt="" class="w-16 h-16 rounded-2xl object-cover border border-[#f3d494]/30 bg-[#140f10] shrink-0" />
+          <div class="min-w-0">
+            <div class="text-[11px] uppercase tracking-wider text-emerald-400 font-bold">Легенда Plaza Mayor</div>
+            <h2 id="legendTitle" class="text-lg font-bold text-[#f8efe0] leading-snug"></h2>
+            <div id="legendSubtitle" class="text-xs text-[#f3d494]/85 italic truncate"></div>
+          </div>
+        </div>
+        <button id="closeLegendModalBtn" type="button" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/15 text-[#f8efe0] font-bold cursor-pointer shrink-0" aria-label="Закрыть">
+          ✕
+        </button>
+      </div>
+
+      <p id="legendStory" class="text-sm leading-relaxed text-[#f8efe0]/95 mb-4"></p>
+
+      <div class="flex items-center justify-end gap-2">
+        <button id="continueLegendBtn" type="button" class="px-4 py-2 rounded-xl bg-white/12 hover:bg-white/18 border border-[#f3d494]/35 text-sm font-semibold text-[#f3d494] cursor-pointer">
+          Продолжить
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Итоговое модальное окно 14/14 с исторической сводкой о ярмарке и аватарками всех 14 героев -->
+  <div id="completionModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="completionTitle">
+    <div class="modal-panel">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <h2 id="completionTitle" class="calligraphy-heading text-2xl mt-0.5">Рождественская ярмарка в Мадриде · Plaza Mayor</h2>
+        </div>
+        <button id="closeCompletionModalBtn" type="button" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/15 text-[#f8efe0] font-bold cursor-pointer shrink-0" aria-label="Закрыть">
+          ✕
+        </button>
+      </div>
+
+      <p class="text-sm leading-relaxed text-[#f8efe0]/95 mb-4">
+        Рождественская ярмарка на мадридской Plaza Mayor — традиция, история которой насчитывает несколько столетий. Ещё в XVII веке здесь и на соседних площадях торговали праздничными товарами, сладостями и украшениями. В 1860 году ярмарка окончательно обосновалась на Plaza Mayor. Сегодня её красные торговые домики заполняют площадь игрушками, ёлочными украшениями, фигурками для вертепов и рождественскими сувенирами, создавая одну из самых узнаваемых праздничных атмосфер Мадрида.
+      </p>
+
+      <div class="text-xs font-semibold text-[#f3d494] mb-2.5">
+        Ознакомиться с историей персонажей
+      </div>
+
+      <div id="completionGallery" class="flex flex-wrap items-center justify-center gap-2.5 mb-5"></div>
+
+      <div class="flex items-center justify-end gap-2.5">
+        <button id="replayGameBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white/12 hover:bg-white/18 border border-[#f3d494]/35 text-sm font-bold text-[#f3d494] cursor-pointer">
+          Пройти ещё раз
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Расширенное окно калибровки, загрузки карты и экспорта координат -->
+  <div id="authorModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authorModalTitle">
+    <div class="modal-panel">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <h2 id="authorModalTitle" class="text-lg font-bold text-[#f3d494]">Калибровка зон и ассеты</h2>
+        <button id="closeAuthorModalBtn" type="button" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/15 text-[#f8efe0] font-bold cursor-pointer" aria-label="Закрыть">
+          ✕
+        </button>
+      </div>
+
+      <p class="text-xs text-[#c7b2a4] leading-relaxed mb-4">
+        Перетаскивайте выбранную метку прямо на карте или используйте точные значения <code class="text-[#f3d494]">X</code>, <code class="text-[#f3d494]">Y</code> и радиуса. Все точки сразу применяются при клике по карте и сохраняются в браузере.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#f8efe0] bg-white/10 px-3 py-2 rounded-xl cursor-pointer">
+          <input id="calibMarkersToggle" type="checkbox" class="accent-amber-300" />
+          <span>Показывать маркеры зон на карте</span>
+        </label>
+
+        <label class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-[#f3d494] cursor-pointer">
+          Загрузить карту (высокое качество)
+          <input id="bgFileInput" type="file" accept="image/*" class="hidden" />
+        </label>
+
+        <label class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-[#f3d494] cursor-pointer">
+          Пакет портретов
+          <input id="batchAvatarsInput" type="file" accept="image/*" multiple class="hidden" />
+        </label>
+      </div>
+
+      <div class="rounded-2xl bg-black/30 border border-white/10 p-3 mb-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <label for="calibLegendSelect" class="text-xs font-semibold text-[#f3d494]">Легенда:</label>
+          <select id="calibLegendSelect" class="bg-[#181214] border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-[#f8efe0] max-w-[66%]"></select>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <label class="flex flex-col gap-1">
+            <span class="text-[#c7b2a4]">X (%)</span>
+            <input id="calibXInput" type="number" step="0.1" min="0" max="100" class="bg-[#140f10] border border-white/15 rounded-lg px-2 py-1 text-[#f8efe0]" />
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="text-[#c7b2a4]">Y (%)</span>
+            <input id="calibYInput" type="number" step="0.1" min="0" max="100" class="bg-[#140f10] border border-white/15 rounded-lg px-2 py-1 text-[#f8efe0]" />
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="text-[#c7b2a4]">Радиус (%)</span>
+            <input id="calibRInput" type="number" step="0.2" min="1.5" max="25" class="bg-[#140f10] border border-white/15 rounded-lg px-2 py-1 text-[#f8efe0]" />
+          </label>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <label class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs text-[#f3d494] cursor-pointer">
+            Портрет легенды
+            <input id="singleAvatarInput" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="modalSaveCoordsBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-xs font-semibold text-emerald-200 cursor-pointer">
+            Сохранить
+          </button>
+          <button id="resetCalibBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs text-[#c7b2a4] cursor-pointer">
+            Сброс координат
+          </button>
+        </div>
+      </div>
+
+      <div class="mb-2">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-semibold text-[#f3d494]">Координаты для кода (JSON)</span>
+          <button id="copyCoordsBtn" type="button" class="text-xs font-semibold text-[#f3d494] hover:underline cursor-pointer">
+            Скопировать
+          </button>
+        </div>
+        <textarea id="coordsExportArea" rows="5" readonly class="w-full rounded-xl bg-[#110d0e] border border-white/15 p-2.5 text-[11px] font-mono text-[#e8decb]"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Скрытый input для быстрой загрузки портрета конкретной легенды в режиме автора -->
+  <input id="quickSlotAvatarInput" type="file" accept="image/*" class="hidden" />
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* Аварийная отрисовка на холсте при критической ошибке */
+      function renderEmergencyDarkCanvas(message) {
+        try {
+          const canvas = document.getElementById("sceneCanvas");
+          if (!canvas) return;
+          const rect = canvas.getBoundingClientRect();
+          const w = Math.max(300, Math.round(rect.width || 600));
+          const h = Math.max(400, Math.round(rect.height || 800));
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) return;
+
+          const grad = ctx.createLinearGradient(0, 0, 0, h);
+          grad.addColorStop(0, "#110d0e");
+          grad.addColorStop(0.55, "#23191b");
+          grad.addColorStop(1, "#181214");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.fillStyle = "#f3d494";
+          ctx.font = "600 15px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(message || "Plaza Mayor · Рождественская ярмарка", w / 2, h / 2);
+        } catch (_err) {
+          /* Игнорируем */
+        }
+      }
+
+      try {
+        const STORAGE_FOUND_KEY = "madrid_plaza_mayor_found_v11";
+        const STORAGE_COORDS_KEY = "madrid_plaza_mayor_coords_v11";
+        const STORAGE_AVATARS_KEY = "madrid_plaza_mayor_avatars_v11";
+
+        /* Ровно 14 мадридских легенд, персонажей и праздничная традиция в заданном порядке */
+        const LEGENDS = [
+          {
+            id: "dragon_cueva_reguerillo",
+            codeNumber: "01",
+            name: "Дракон из пещеры Куэва-дель-Регерильо",
+            spanish: "Dragón de la Cueva del Reguerillo",
+            x: 38.5,
+            y: 10.5,
+            r: 5.2,
+            defaultAvatar: "./01.jpg",
+            badgeEmoji: "🐉",
+            accent: "#f97316",
+            story: "В пещере Куэва-дель-Регерильо неподалёку от Патонеса, согласно местному преданию, жил огромный дракон. Однажды храбрый рыцарь победил чудовище, а в память о нём сохранили огромную кость, которую считали останком дракона. Позднее выяснилось, что это была кость кита."
+          },
+          {
+            id: "paparresolla",
+            codeNumber: "02",
+            name: "Папарресолья",
+            spanish: "Paparresolla",
+            x: 24.0,
+            y: 44.5,
+            r: 5.2,
+            defaultAvatar: "./02.jpg",
+            badgeEmoji: "✨",
+            accent: "#f3d494",
+            story: "Папарресолья — страшное существо из старинного мадридского фольклора, которым пугали непослушных детей. Её представляли огромной крылатой женщиной-чудовищем, которая могла похищать детей. Услышав её жуткие причитания, малыши спешили домой и старались больше не шалить."
+          },
+          {
+            id: "bruja_tajuna",
+            codeNumber: "03",
+            name: "Ведьма Тахуньи",
+            spanish: "Bruja del Tajuña",
+            x: 56.5,
+            y: 57.5,
+            r: 5.2,
+            defaultAvatar: "./03.jpg",
+            badgeEmoji: "🌿",
+            accent: "#4ade80",
+            story: "В долине реки Тахунья рассказывают о загадочной ведьме, которая появляется из речной воды. По одной из версий предания, она превращается в скользкого зелёного червя. Встретить её у берега — совсем не то же самое, что увидеть обычного речного обитателя!"
+          },
+          {
+            id: "grifo",
+            codeNumber: "04",
+            name: "Грифон",
+            spanish: "Grifo",
+            x: 48.0,
+            y: 6.2,
+            r: 5.2,
+            defaultAvatar: "./04.jpg",
+            badgeEmoji: "🦅",
+            accent: "#eab308",
+            story: "Грифон — удивительное мифическое существо с телом льва и головой, крыльями и когтями орла. Он сочетает силу царя зверей с зоркостью и мощью хищной птицы. В старинных преданиях грифонов часто изображали хранителями сокровищ и защитниками священных мест."
+          },
+          {
+            id: "duende_retiro",
+            codeNumber: "05",
+            name: "Дуэнде Ретиро",
+            spanish: "El Duende del Retiro",
+            x: 25.0,
+            y: 58.5,
+            r: 5.2,
+            defaultAvatar: "./05.jpg",
+            badgeEmoji: "🧝",
+            accent: "#22c55e",
+            story: "Дуэнде — маленький дух, похожий на эльфа или озорного лесного человечка. В мадридском парке Ретиро с ним связывают особую историю: возле бывшего зверинца Casa de Fieras находится скульптура маленького дуэнде. Его можно представить хранителем парка, который прячется среди деревьев, цветов и старых аллей."
+          },
+          {
+            id: "ratoncito_perez",
+            codeNumber: "06",
+            name: "Мышонок Перес",
+            spanish: "Ratoncito Pérez",
+            x: 37.5,
+            y: 59.5,
+            r: 5.2,
+            defaultAvatar: "./06.jpg",
+            badgeEmoji: "🐭",
+            accent: "#e2e8f0",
+            story: "Знакомься, это Ratoncito Pérez — знаменитый испанский мышонок, который приходит к детям, когда у них выпадает молочный зуб. Ребёнок оставляет зуб под подушкой, а мышонок забирает его и оставляет взамен монетку или маленький подарок. Его мадридский дом находится на улице Ареналь: именно там писатель Луис Колома поселил мышонка в рассказе, написанном в 1894 году."
+          },
+          {
+            id: "gato_madrileno",
+            codeNumber: "07",
+            name: "Мадридский кот",
+            spanish: "Gato Madrileño",
+            x: 53.1,
+            y: 84.1,
+            r: 5.2,
+            defaultAvatar: "./07.jpg",
+            badgeEmoji: "🐈",
+            accent: "#fb923c",
+            story: "Жителей Мадрида издавна называют gatos — «котами». Существует несколько версий происхождения этого прозвища, связанных с историей города. А этот рыжий кот — настоящий хозяин мадридских крыш: ловкий, любопытный и всегда готовый отправиться на поиски приключений."
+          },
+          {
+            id: "oso_y_madrono",
+            codeNumber: "08",
+            name: "Медведь и земляничное дерево",
+            spanish: "El Oso y el Madroño",
+            x: 65.0,
+            y: 58.0,
+            r: 5.4,
+            defaultAvatar: "./08.jpg",
+            badgeEmoji: "🐻",
+            accent: "#d97706",
+            story: "Медведь и земляничное дерево — символы Мадрида, изображённые на городском гербе. Медведь тянется к плодам дерева, которое по-испански называется madroño. Вместе они стали одним из самых узнаваемых образов испанской столицы."
+          },
+          {
+            id: "fantasma_siete_chimeneas",
+            codeNumber: "09",
+            name: "Дама в белом из дома семи дымоходов",
+            spanish: "Fantasma de la Casa de las Siete Chimeneas",
+            x: 24.5,
+            y: 16.5,
+            r: 5.4,
+            defaultAvatar: "./09.jpg",
+            badgeEmoji: "🤍",
+            accent: "#f8fafc",
+            story: "В центре Мадрида стоит старинный дом с семью дымоходами. По городской легенде, с ним связана трагическая история молодой женщины по имени Елена, которую считают возлюбленной короля Филиппа II. После её загадочной смерти на крыше дома якобы стали появляться очертания женщины в белом платье. Так дом приобрёл славу одного из самых таинственных мест столицы."
+          },
+          {
+            id: "fantasma_palacio_linares",
+            codeNumber: "10",
+            name: "Раймундита — призрак дворца Линарес",
+            spanish: "Fantasma del Palacio de Linares",
+            x: 56.5,
+            y: 52.5,
+            r: 5.0,
+            defaultAvatar: "./10.jpg",
+            badgeEmoji: "🕯️",
+            accent: "#fde68a",
+            story: "Во дворце Линарес, где сегодня находится Casa de América, по легенде, обитает призрак девочки Раймундиты. Согласно одной из версий истории, она была тайной дочерью первых маркизов Линарес. Посетители и работники дворца рассказывали о детском плаче, загадочных голосах и странных звуках, доносящихся из пустых комнат."
+          },
+          {
+            id: "duendes_garabitas",
+            codeNumber: "11",
+            name: "Духи Мадрида на холме Гарабитас",
+            spanish: "De Madrid al cielo",
+            x: 78.5,
+            y: 41.5,
+            r: 5.2,
+            defaultAvatar: "./11.jpg",
+            badgeEmoji: "🌅",
+            accent: "#f59e0b",
+            story: "На холме Гарабитас в мадридском парке Каса-де-Кампо существует поверье о загадочных огнях, появляющихся на закате. Их связывают с душами людей, умерших в Мадриде в этот день. С этим местом ассоциируют выражение De Madrid al cielo — «Из Мадрида прямо в небеса»."
+          },
+          {
+            id: "cabeza_calle_cabeza",
+            codeNumber: "12",
+            name: "Отрубленная голова с улицы Кабеса",
+            spanish: "La Cabeza de la Calle de la Cabeza",
+            x: 76.0,
+            y: 75.5,
+            r: 5.4,
+            defaultAvatar: "./12.jpg",
+            badgeEmoji: "🏛️",
+            accent: "#cbd5e1",
+            story: "По легенде, однажды слуга убил священника ради денег и скрылся. Спустя годы он вернулся в Мадрид, надеясь, что о преступлении уже никто не помнит. На рынке он купил баранью голову, но окружающие заметили, что перед ними человеческая голова — голова убитого священника! Так убийца был разоблачён, а с этой историей связывают название улицы Кабеса."
+          },
+          {
+            id: "angel_navalagamella",
+            codeNumber: "13",
+            name: "Ангел Навальгамельи",
+            spanish: "El Ángel de Navalagamella",
+            x: 76.5,
+            y: 53.0,
+            r: 5.2,
+            defaultAvatar: "./13.jpg",
+            badgeEmoji: "🪽",
+            accent: "#fef08a",
+            story: "В 1455 году пастуху по имени Мигель, пасшему овец неподалёку от Навальгамельи, явился архангел Михаил. Он попросил рассказать жителям о своём появлении и указал место, где должна была быть построена часовня. В подтверждение своего явления архангел оставил отпечаток ладони на стволе старого дуба. Позднее на этом месте возвели часовню Святого Михаила, а пастух, согласно преданию, чудесным образом исцелился."
+          },
+          {
+            id: "el_gordo",
+            codeNumber: "14",
+            name: "El Gordo — рождественская лотерея",
+            spanish: "Lotería de Navidad",
+            x: 36.0,
+            y: 74.0,
+            r: 5.4,
+            defaultAvatar: "./14.jpg",
+            badgeEmoji: "🎟️",
+            accent: "#facc15",
+            story: "Каждый декабрь Испания с нетерпением ждёт главного розыгрыша рождественской лотереи — Lotería de Navidad. Самый желанный выигрыш называют El Gordo, что означает «Толстяк». 22 декабря школьники из Сан-Ильдефонсо торжественно распевают номера билетов и суммы выигрышей. Для испанцев это не просто лотерея, а одна из самых любимых рождественских традиций."
+          }
+        ];
+
+        function loadJsonStorage(key, fallback) {
+          try {
+            const raw = window.localStorage.getItem(key);
+            if (!raw) return fallback;
+            const parsed = JSON.parse(raw);
+            return parsed && typeof parsed === "object" ? parsed : fallback;
+          } catch (_err) {
+            return fallback;
+          }
+        }
+
+        function saveJsonStorage(key, value) {
+          try {
+            window.localStorage.setItem(key, JSON.stringify(value));
+          } catch (_err) {
+            /* Игнорируем ошибки квоты */
+          }
+        }
+
+        function createPlaceholderPortraitSvg(legend) {
+          const safeEmoji = legend.badgeEmoji || "★";
+          const safeColor = legend.accent || "#f3d494";
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+            <defs>
+              <radialGradient id="g" cx="50%" cy="38%" r="62%">
+                <stop offset="0%" stop-color="#2c2023"/>
+                <stop offset="100%" stop-color="#140f10"/>
+              </radialGradient>
+            </defs>
+            <rect width="96" height="96" rx="22" fill="url(#g)"/>
+            <circle cx="48" cy="48" r="34" fill="none" stroke="${safeColor}" stroke-width="2" stroke-opacity="0.55"/>
+            <text x="48" y="58" text-anchor="middle" font-size="34">${safeEmoji}</text>
+          </svg>`;
+          return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+        }
+
+        const savedCoords = loadJsonStorage(STORAGE_COORDS_KEY, {});
+        const savedAvatars = loadJsonStorage(STORAGE_AVATARS_KEY, {});
+        const savedFoundArr = loadJsonStorage(STORAGE_FOUND_KEY, []);
+
+        LEGENDS.forEach(function (item) {
+          const override = savedCoords[item.id];
+          if (override) {
+            if (typeof override.x === "number" && !Number.isNaN(override.x)) item.x = override.x;
+            if (typeof override.y === "number" && !Number.isNaN(override.y)) item.y = override.y;
+            if (typeof override.r === "number" && !Number.isNaN(override.r)) item.r = override.r;
+          }
+        });
+
+        const state = {
+          foundIds: new Set(Array.isArray(savedFoundArr) ? savedFoundArr : []),
+          avatars: Object.assign({}, savedAvatars),
+          hintId: null,
+          hintTimer: null,
+          pulsingFoundId: null,
+          pulseFoundTimer: null,
+          authorMode: false,
+          showCalibMarkers: true,
+          selectedCalibId: LEGENDS[0].id,
+          quickUploadLegendId: null,
+          scale: 1,
+          panX: 0,
+          panY: 0,
+          rafId: null,
+          bgImage: null,
+          bgObjectUrl: null,
+          bgLoaded: false
+        };
+
+        const dom = {
+          christmasTreeTrigger: document.getElementById("christmasTreeTrigger"),
+          exitAuthorModeBtn: document.getElementById("exitAuthorModeBtn"),
+          openAuthorModalBtn: document.getElementById("openAuthorModalBtn"),
+          overviewBtn: document.getElementById("overviewBtn"),
+          hintBtn: document.getElementById("hintBtn"),
+          stageFrame: document.getElementById("stageFrame"),
+          cameraLayer: document.getElementById("cameraLayer"),
+          sceneCanvas: document.getElementById("sceneCanvas"),
+          zonesLayer: document.getElementById("zonesLayer"),
+          toastBanner: document.getElementById("toastBanner"),
+          symbolsStrip: document.getElementById("symbolsStrip"),
+          quickCalibSelect: document.getElementById("quickCalibSelect"),
+          quickBgFileInput: document.getElementById("quickBgFileInput"),
+          centerSelectedToViewBtn: document.getElementById("centerSelectedToViewBtn"),
+          quickSaveCoordsBtn: document.getElementById("quickSaveCoordsBtn"),
+          modalSaveCoordsBtn: document.getElementById("modalSaveCoordsBtn"),
+          quickCoordXLabel: document.getElementById("quickCoordXLabel"),
+          quickCoordYLabel: document.getElementById("quickCoordYLabel"),
+          calibConfirmLabel: document.getElementById("calibConfirmLabel"),
+          legendModal: document.getElementById("legendModal"),
+          legendAvatarImg: document.getElementById("legendAvatarImg"),
+          legendTitle: document.getElementById("legendTitle"),
+          legendSubtitle: document.getElementById("legendSubtitle"),
+          legendStory: document.getElementById("legendStory"),
+          closeLegendModalBtn: document.getElementById("closeLegendModalBtn"),
+          continueLegendBtn: document.getElementById("continueLegendBtn"),
+          completionModal: document.getElementById("completionModal"),
+          completionGallery: document.getElementById("completionGallery"),
+          closeCompletionModalBtn: document.getElementById("closeCompletionModalBtn"),
+          replayGameBtn: document.getElementById("replayGameBtn"),
+          authorModal: document.getElementById("authorModal"),
+          closeAuthorModalBtn: document.getElementById("closeAuthorModalBtn"),
+          calibMarkersToggle: document.getElementById("calibMarkersToggle"),
+          bgFileInput: document.getElementById("bgFileInput"),
+          batchAvatarsInput: document.getElementById("batchAvatarsInput"),
+          calibLegendSelect: document.getElementById("calibLegendSelect"),
+          calibXInput: document.getElementById("calibXInput"),
+          calibYInput: document.getElementById("calibYInput"),
+          calibRInput: document.getElementById("calibRInput"),
+          singleAvatarInput: document.getElementById("singleAvatarInput"),
+          resetCalibBtn: document.getElementById("resetCalibBtn"),
+          copyCoordsBtn: document.getElementById("copyCoordsBtn"),
+          coordsExportArea: document.getElementById("coordsExportArea"),
+          quickSlotAvatarInput: document.getElementById("quickSlotAvatarInput")
+        };
+
+        let toastTimer = null;
+        function showToast(msg) {
+          if (!msg || !dom.toastBanner) return;
+          dom.toastBanner.textContent = msg;
+          if (toastTimer) window.clearTimeout(toastTimer);
+          toastTimer = window.setTimeout(function () {
+            dom.toastBanner.textContent = "";
+          }, 3400);
+        }
+
+        let confirmTimer = null;
+        function setCalibConfirmation(msg) {
+          if (!dom.calibConfirmLabel) return;
+          dom.calibConfirmLabel.textContent = msg || "";
+          if (confirmTimer) window.clearTimeout(confirmTimer);
+          if (msg) {
+            confirmTimer = window.setTimeout(function () {
+              dom.calibConfirmLabel.textContent = "";
+            }, 3500);
+          }
+        }
+
+        function getLegendById(id) {
+          return LEGENDS.find(function (item) {
+            return item.id === id;
+          });
+        }
+
+        function getLegendIndex(id) {
+          const idx = LEGENDS.findIndex(function (item) {
+            return item.id === id;
+          });
+          return idx >= 0 ? idx + 1 : 1;
+        }
+
+        function getPortraitSrc(legend) {
+          if (state.avatars[legend.id]) return state.avatars[legend.id];
+          if (legend.defaultAvatar) return legend.defaultAvatar;
+          return createPlaceholderPortraitSvg(legend);
+        }
+
+        function attachPortraitFallback(imgEl, legend) {
+          const codeNum = legend.codeNumber || String(getLegendIndex(legend.id)).padStart(2, "0");
+          const pngCandidate = "./" + codeNum + ".png";
+          imgEl.onerror = function () {
+            if (imgEl.getAttribute("data-png-tried") !== "1" && imgEl.src.indexOf(codeNum + ".png") === -1) {
+              imgEl.setAttribute("data-png-tried", "1");
+              imgEl.src = pngCandidate;
+              return;
+            }
+            imgEl.onerror = null;
+            imgEl.src = createPlaceholderPortraitSvg(legend);
+          };
+        }
+
+        function persistFoundIds() {
+          saveJsonStorage(STORAGE_FOUND_KEY, Array.from(state.foundIds));
+        }
+
+        function commitAndPersistCoords(customMessage) {
+          const map = {};
+          LEGENDS.forEach(function (item) {
+            item.x = Number(Math.max(0, Math.min(100, item.x)).toFixed(1));
+            item.y = Number(Math.max(0, Math.min(100, item.y)).toFixed(1));
+            item.r = Number(Math.max(1.5, Math.min(25, item.r)).toFixed(1));
+            map[item.id] = {
+              x: item.x,
+              y: item.y,
+              r: item.r
+            };
+          });
+          saveJsonStorage(STORAGE_COORDS_KEY, map);
+          updateExportTextarea();
+
+          const active = getLegendById(state.selectedCalibId);
+          const text = customMessage || (active
+            ? "Сохранено: " + getLegendIndex(active.id) + ". " + active.name + " (" + active.x.toFixed(1) + "%, " + active.y.toFixed(1) + "%)"
+            : "Координаты сохранены");
+          setCalibConfirmation(text);
+          showToast(text);
+        }
+
+        function persistAvatars() {
+          saveJsonStorage(STORAGE_AVATARS_KEY, state.avatars);
+        }
+
+        /* Единый обработчик открытия и засчитывания легенды для карты и подсказки */
+        function openLegend(legendId) {
+          const legend = getLegendById(legendId);
+          if (!legend) return;
+
+          state.foundIds.add(legend.id);
+          if (state.hintId === legend.id) {
+            state.hintId = null;
+          }
+          state.pulsingFoundId = null;
+          persistFoundIds();
+          renderZonesOverlay();
+          renderSymbolsStrip();
+
+          dom.legendAvatarImg.src = getPortraitSrc(legend);
+          dom.legendAvatarImg.alt = legend.name;
+          attachPortraitFallback(dom.legendAvatarImg, legend);
+
+          dom.legendTitle.textContent = legend.name;
+          dom.legendSubtitle.textContent = legend.spanish;
+          dom.legendStory.textContent = legend.story;
+
+          dom.legendModal.classList.add("is-open");
+        }
+
+        function closeLegendModal() {
+          dom.legendModal.classList.remove("is-open");
+          if (state.foundIds.size >= LEGENDS.length) {
+            openCompletionModal();
+          }
+        }
+
+        function openCompletionModal() {
+          dom.completionGallery.innerHTML = "";
+          LEGENDS.forEach(function (legend, idx) {
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#22191b] hover:bg-white/10 border border-[#f3d494]/25 hover:border-[#f3d494]/65 p-1 flex items-center justify-center cursor-pointer transition shrink-0";
+            card.setAttribute("aria-label", (idx + 1) + ". " + legend.name);
+            card.addEventListener("click", function () {
+              dom.completionModal.classList.remove("is-open");
+              openLegend(legend.id);
+            });
+
+            const avatar = document.createElement("img");
+            avatar.src = getPortraitSrc(legend);
+            avatar.alt = legend.name;
+            avatar.className = "w-full h-full rounded-xl object-cover bg-[#140f10]";
+            attachPortraitFallback(avatar, legend);
+
+            card.appendChild(avatar);
+            dom.completionGallery.appendChild(card);
+          });
+
+          dom.completionModal.classList.add("is-open");
+        }
+
+        function resetReplayGame() {
+          state.foundIds.clear();
+          state.hintId = null;
+          state.pulsingFoundId = null;
+          persistFoundIds();
+          dom.completionModal.classList.remove("is-open");
+          resetOverview();
+          renderZonesOverlay();
+          renderSymbolsStrip();
+          showToast("Ярмарка открыта заново");
+        }
+
+        function setAuthorMode(enabled) {
+          state.authorMode = Boolean(enabled);
+          document.body.classList.toggle("author-mode", state.authorMode);
+          if (state.authorMode) {
+            state.showCalibMarkers = true;
+            if (dom.calibMarkersToggle) dom.calibMarkersToggle.checked = true;
+            populateCalibSelect();
+            showToast("Режим автора включён");
+          } else {
+            dom.authorModal.classList.remove("is-open");
+            setCalibConfirmation("");
+            showToast("Режим автора выключен");
+          }
+          renderZonesOverlay();
+          renderSymbolsStrip();
+        }
+
+        function bindTreeTrigger() {
+          if (!dom.christmasTreeTrigger) return;
+          let tapTimes = [];
+          let lastToggleAt = 0;
+          let blockNextClick = false;
+
+          function processTapOrClick(e) {
+            const now = Date.now();
+            if (now - lastToggleAt < 280) return;
+            tapTimes = tapTimes.filter(function (t) {
+              return now - t <= 620;
+            });
+            tapTimes.push(now);
+
+            const isDouble = tapTimes.length >= 2 && (tapTimes[tapTimes.length - 1] - tapTimes[tapTimes.length - 2] <= 620);
+            if (isDouble) {
+              tapTimes = [];
+              lastToggleAt = now;
+              blockNextClick = true;
+              if (e && typeof e.stopPropagation === "function") e.stopPropagation();
+              setAuthorMode(!state.authorMode);
+            }
+          }
+
+          dom.christmasTreeTrigger.addEventListener("dblclick", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const now = Date.now();
+            if (now - lastToggleAt < 280) return;
+            tapTimes = [];
+            lastToggleAt = now;
+            blockNextClick = true;
+            setAuthorMode(!state.authorMode);
+          });
+
+          dom.christmasTreeTrigger.addEventListener("pointerup", processTapOrClick);
+          dom.christmasTreeTrigger.addEventListener("touchend", processTapOrClick, { passive: true });
+          dom.christmasTreeTrigger.addEventListener("click", function (e) {
+            if (blockNextClick) {
+              blockNextClick = false;
+              return;
+            }
+            if (e.detail >= 2) {
+              e.preventDefault();
+              e.stopPropagation();
+              const now = Date.now();
+              if (now - lastToggleAt < 280) return;
+              tapTimes = [];
+              lastToggleAt = now;
+              setAuthorMode(!state.authorMode);
+            }
+          });
+        }
+
+        function getMaxZoom() {
+          if (state.bgLoaded && state.bgImage && state.bgImage.naturalWidth) {
+            const rect = dom.stageFrame.getBoundingClientRect();
+            const baseW = Math.max(300, rect.width || 360);
+            const ratio = state.bgImage.naturalWidth / baseW;
+            return Math.max(3.5, Math.min(8, Number(ratio.toFixed(2))));
+          }
+          return 4.5;
+        }
+
+        function clampCamera() {
+          const rect = dom.stageFrame.getBoundingClientRect();
+          const w = rect.width || 360;
+          const h = rect.height || 480;
+          const maxZoom = getMaxZoom();
+          if (state.scale <= 1.005) {
+            state.scale = 1;
+            state.panX = 0;
+            state.panY = 0;
+            return;
+          }
+          state.scale = Math.max(1, Math.min(maxZoom, state.scale));
+          const minX = w * (1 - state.scale);
+          const minY = h * (1 - state.scale);
+          state.panX = Math.max(minX, Math.min(0, state.panX));
+          state.panY = Math.max(minY, Math.min(0, state.panY));
+        }
+
+        function applyCameraNow() {
+          clampCamera();
+          dom.cameraLayer.style.transform =
+            "translate3d(" + state.panX.toFixed(2) + "px, " + state.panY.toFixed(2) + "px, 0) scale(" + state.scale.toFixed(4) + ")";
+        }
+
+        function scheduleCameraUpdate() {
+          if (state.rafId !== null) return;
+          state.rafId = window.requestAnimationFrame(function () {
+            state.rafId = null;
+            applyCameraNow();
+          });
+        }
+
+        function resetOverview() {
+          state.scale = 1;
+          state.panX = 0;
+          state.panY = 0;
+          applyCameraNow();
+        }
+
+        function focusOnPercent(pctX, pctY, targetScale) {
+          const rect = dom.stageFrame.getBoundingClientRect();
+          const w = rect.width || 360;
+          const h = rect.height || 480;
+          const nextScale = Math.max(1.5, Math.min(3.2, targetScale || 1.9));
+          const px = (pctX / 100) * w;
+          const py = (pctY / 100) * h;
+          state.scale = nextScale;
+          state.panX = w * 0.5 - px * nextScale;
+          state.panY = h * 0.5 - py * nextScale;
+          applyCameraNow();
+        }
+
+        /* Единственный источник подсказок на карте — кнопка «Подсказка» */
+        function triggerHint() {
+          const remaining = LEGENDS.filter(function (l) {
+            return !state.foundIds.has(l.id);
+          });
+          if (!remaining.length) {
+            openCompletionModal();
+            return;
+          }
+          const picked = remaining[Math.floor(Math.random() * remaining.length)];
+          state.hintId = picked.id;
+          state.pulsingFoundId = null;
+          focusOnPercent(picked.x, picked.y, 1.95);
+          renderZonesOverlay();
+          renderSymbolsStrip();
+
+          if (state.hintTimer) window.clearTimeout(state.hintTimer);
+          state.hintTimer = window.setTimeout(function () {
+            if (state.hintId === picked.id) {
+              state.hintId = null;
+              renderZonesOverlay();
+              renderSymbolsStrip();
+            }
+          }, 5000);
+        }
+
+        function drawProceduralMarket(ctx, w, h) {
+          const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.34);
+          skyGrad.addColorStop(0, "#151929");
+          skyGrad.addColorStop(1, "#2a2226");
+          ctx.fillStyle = skyGrad;
+          ctx.fillRect(0, 0, w, h * 0.34);
+
+          const plazaGrad = ctx.createLinearGradient(0, h * 0.28, 0, h);
+          plazaGrad.addColorStop(0, "#d7c29e");
+          plazaGrad.addColorStop(0.55, "#cbb289");
+          plazaGrad.addColorStop(1, "#b69a6f");
+          ctx.fillStyle = plazaGrad;
+          ctx.fillRect(0, h * 0.28, w, h * 0.72);
+
+          ctx.strokeStyle = "rgba(92, 68, 42, 0.16)";
+          ctx.lineWidth = 1;
+          for (let y = h * 0.3; y < h; y += 16) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = "#efe3cb";
+          ctx.fillRect(w * 0.08, h * 0.14, w * 0.38, h * 0.28);
+          ctx.strokeStyle = "#2b211b";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(w * 0.08, h * 0.14, w * 0.38, h * 0.28);
+
+          ctx.fillStyle = "#b94a33";
+          ctx.beginPath();
+          ctx.moveTo(w * 0.06, h * 0.14);
+          ctx.lineTo(w * 0.27, h * 0.06);
+          ctx.lineTo(w * 0.48, h * 0.14);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#3a2d25";
+          for (let i = 0; i < 4; i++) {
+            const ax = w * (0.115 + i * 0.085);
+            const ay = h * 0.33;
+            const aw = w * 0.055;
+            const ah = h * 0.09;
+            ctx.beginPath();
+            ctx.roundRect(ax, ay, aw, ah, [aw / 2, aw / 2, 0, 0]);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = "#d9785a";
+          ctx.fillRect(w * 0.46, h * 0.14, w * 0.45, h * 0.28);
+          ctx.strokeRect(w * 0.46, h * 0.14, w * 0.45, h * 0.28);
+
+          ctx.fillStyle = "#e8dcc6";
+          ctx.fillRect(w * 0.68, h * 0.56, w * 0.18, h * 0.34);
+          ctx.strokeRect(w * 0.68, h * 0.56, w * 0.18, h * 0.34);
+          ctx.fillStyle = "#2c3648";
+          ctx.beginPath();
+          ctx.moveTo(w * 0.665, h * 0.56);
+          ctx.lineTo(w * 0.77, h * 0.45);
+          ctx.lineTo(w * 0.875, h * 0.56);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#7dd3fc";
+          ctx.strokeStyle = "#334155";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.ellipse(w * 0.48, h * 0.64, w * 0.13, h * 0.052, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#cbd5e1";
+          ctx.fillRect(w * 0.47, h * 0.58, w * 0.02, h * 0.06);
+          ctx.strokeRect(w * 0.47, h * 0.58, w * 0.02, h * 0.06);
+
+          const stalls = [
+            { x: 0.40, y: 0.42 },
+            { x: 0.64, y: 0.41 },
+            { x: 0.20, y: 0.72 },
+            { x: 0.36, y: 0.72 }
+          ];
+          stalls.forEach(function (st) {
+            const sx = w * st.x;
+            const sy = h * st.y;
+            const sw = w * 0.16;
+            const sh = h * 0.07;
+            ctx.fillStyle = "#7c4a2d";
+            ctx.fillRect(sx, sy, sw, sh);
+            ctx.strokeRect(sx, sy, sw, sh);
+
+            const stripes = 6;
+            const stripeW = sw / stripes;
+            for (let s = 0; s < stripes; s++) {
+              ctx.fillStyle = s % 2 === 0 ? "#dc2626" : "#fffbeb";
+              ctx.fillRect(sx + s * stripeW, sy - h * 0.024, stripeW, h * 0.024);
+            }
+            ctx.strokeRect(sx, sy - h * 0.024, sw, h * 0.024);
+          });
+
+          ctx.strokeStyle = "rgba(253, 224, 71, 0.75)";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(w * 0.08, h * 0.43);
+          ctx.quadraticCurveTo(w * 0.48, h * 0.52, w * 0.88, h * 0.42);
+          ctx.stroke();
+        }
+
+        function renderSceneCanvas() {
+          const rect = dom.stageFrame.getBoundingClientRect();
+          const w = Math.max(300, Math.round(rect.width || 360));
+          const h = Math.max(400, Math.round(rect.height || 480));
+          const nativeDpr = window.devicePixelRatio || 1;
+
+          let targetPixelW = Math.round(w * Math.min(nativeDpr, 3));
+          let targetPixelH = Math.round(h * Math.min(nativeDpr, 3));
+
+          if (state.bgLoaded && state.bgImage && state.bgImage.naturalWidth && state.bgImage.naturalHeight) {
+            const imgW = state.bgImage.naturalWidth;
+            const imgH = state.bgImage.naturalHeight;
+            const maxDim = 4096;
+            const clampRatio = Math.min(1, maxDim / Math.max(imgW, imgH));
+            targetPixelW = Math.max(targetPixelW, Math.round(imgW * clampRatio));
+            targetPixelH = Math.max(targetPixelH, Math.round(imgH * clampRatio));
+          }
+
+          dom.sceneCanvas.width = targetPixelW;
+          dom.sceneCanvas.height = targetPixelH;
+
+          const ctx = dom.sceneCanvas.getContext("2d", { alpha: false });
+          if (!ctx) return;
+
+          ctx.save();
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+
+          if (state.bgLoaded && state.bgImage) {
+            const imgW = state.bgImage.naturalWidth || targetPixelW;
+            const imgH = state.bgImage.naturalHeight || targetPixelH;
+            const scaleCover = Math.max(targetPixelW / imgW, targetPixelH / imgH);
+            const drawW = imgW * scaleCover;
+            const drawH = imgH * scaleCover;
+            const offsetX = (targetPixelW - drawW) / 2;
+            const offsetY = (targetPixelH - drawH) / 2;
+            ctx.drawImage(state.bgImage, offsetX, offsetY, drawW, drawH);
+          } else {
+            const scaleX = targetPixelW / w;
+            const scaleY = targetPixelH / h;
+            ctx.scale(scaleX, scaleY);
+            drawProceduralMarket(ctx, w, h);
+          }
+
+          ctx.restore();
+        }
+
+        function applyUploadedPanoramaFile(file) {
+          if (!file) return;
+          if (state.bgObjectUrl) {
+            try {
+              URL.revokeObjectURL(state.bgObjectUrl);
+            } catch (_err) {
+              /* Игнорируем */
+            }
+            state.bgObjectUrl = null;
+          }
+          const objectUrl = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = function () {
+            state.bgObjectUrl = objectUrl;
+            state.bgImage = img;
+            state.bgLoaded = true;
+            renderSceneCanvas();
+            showToast("Карта загружена (" + img.naturalWidth + "×" + img.naturalHeight + ")");
+          };
+          img.onerror = function () {
+            URL.revokeObjectURL(objectUrl);
+            showToast("Не удалось открыть файл изображения");
+          };
+          img.src = objectUrl;
+        }
+
+        function attemptLoadDefaultPanorama() {
+          const tryCandidate = function (srcList, idx) {
+            if (idx >= srcList.length) {
+              state.bgLoaded = false;
+              renderSceneCanvas();
+              return;
+            }
+            const img = new Image();
+            img.onload = function () {
+              state.bgImage = img;
+              state.bgLoaded = true;
+              renderSceneCanvas();
+            };
+            img.onerror = function () {
+              tryCandidate(srcList, idx + 1);
+            };
+            img.src = srcList[idx];
+          };
+          tryCandidate(["./15.jpg", "./15.png"], 0);
+        }
+
+        function clientPointToPercent(clientX, clientY) {
+          const rect = dom.stageFrame.getBoundingClientRect();
+          if (!rect.width || !rect.height) return null;
+          const localX = (clientX - rect.left - state.panX) / state.scale;
+          const localY = (clientY - rect.top - state.panY) / state.scale;
+          const pctX = Math.max(0, Math.min(100, (localX / rect.width) * 100));
+          const pctY = Math.max(0, Math.min(100, (localY / rect.height) * 100));
+          return { x: pctX, y: pctY };
+        }
+
+        function handleDirectStageClick(clientX, clientY) {
+          const pct = clientPointToPercent(clientX, clientY);
+          if (!pct) return;
+
+          let bestLegend = null;
+          let bestDist = Infinity;
+          const zoomBoost = state.scale > 1.3 ? 1.2 : 1.0;
+
+          LEGENDS.forEach(function (legend) {
+            if (!state.authorMode && state.foundIds.has(legend.id)) return;
+            const dist = Math.hypot(pct.x - legend.x, pct.y - legend.y);
+            const hitRadius = Math.max((legend.r || 5.2) * 1.45 * zoomBoost, 5.8);
+            if (dist <= hitRadius && dist < bestDist) {
+              bestDist = dist;
+              bestLegend = legend;
+            }
+          });
+
+          if (!bestLegend) return;
+
+          if (state.authorMode) {
+            state.selectedCalibId = bestLegend.id;
+            syncCalibFormFromSelected();
+            renderZonesOverlay();
+            renderSymbolsStrip();
+            showToast("Выбрано: " + getLegendIndex(bestLegend.id) + ". " + bestLegend.name);
+            return;
+          }
+
+          openLegend(bestLegend.id);
+        }
+
+        function renderZonesOverlay() {
+          if (!dom.zonesLayer) return;
+          dom.zonesLayer.innerHTML = "";
+          const rect = dom.stageFrame.getBoundingClientRect();
+          const baseDim = Math.max(240, rect.width || 360);
+          const showCalib = state.authorMode && state.showCalibMarkers;
+
+          LEGENDS.forEach(function (legend, idx) {
+            const isFound = state.foundIds.has(legend.id);
+            const isHint = state.hintId === legend.id;
+            const isPulsingGreen = isFound && state.pulsingFoundId === legend.id;
+            const isSelected = showCalib && state.selectedCalibId === legend.id;
+
+            if (!isFound && !isHint && !showCalib) return;
+
+            const diameterPx = Math.max(24, ((legend.r || 5.2) / 100) * baseDim * 2);
+            const el = document.createElement("div");
+            el.className = "zone-marker";
+            if (isFound) el.classList.add("is-found");
+            if (isPulsingGreen) el.classList.add("is-pulsing-green");
+            if (isHint) el.classList.add("is-hint");
+            if (showCalib) {
+              el.classList.add("is-calib");
+              if (isSelected) {
+                el.classList.add("is-selected");
+              }
+            }
+
+            el.style.left = legend.x + "%";
+            el.style.top = legend.y + "%";
+            el.style.width = diameterPx + "px";
+            el.style.height = diameterPx + "px";
+
+            if (showCalib && isSelected) {
+              const tag = document.createElement("span");
+              tag.className = "zone-marker-label";
+              tag.textContent = (idx + 1) + ". " + legend.name;
+              el.appendChild(tag);
+            }
+
+            if (showCalib) {
+              bindMarkerDrag(el, legend);
+            }
+
+            dom.zonesLayer.appendChild(el);
+          });
+        }
+
+        function bindMarkerDrag(markerEl, legend) {
+          let dragging = false;
+          let moved = false;
+          let startX = 0;
+          let startY = 0;
+
+          markerEl.addEventListener("pointerdown", function (e) {
+            if (!state.authorMode) return;
+            e.preventDefault();
+            e.stopPropagation();
+            dragging = true;
+            moved = false;
+            startX = e.clientX;
+            startY = e.clientY;
+            state.selectedCalibId = legend.id;
+            syncCalibFormFromSelected();
+            try {
+              markerEl.setPointerCapture(e.pointerId);
+            } catch (_err) {
+              /* Игнорируем */
+            }
+          });
+
+          markerEl.addEventListener("pointermove", function (e) {
+            if (!dragging) return;
+            e.preventDefault();
+            e.stopPropagation();
+            if (Math.hypot(e.clientX - startX, e.clientY - startY) > 3) {
+              moved = true;
+            }
+            const pct = clientPointToPercent(e.clientX, e.clientY);
+            if (!pct) return;
+            legend.x = Number(pct.x.toFixed(1));
+            legend.y = Number(pct.y.toFixed(1));
+            markerEl.style.left = legend.x + "%";
+            markerEl.style.top = legend.y + "%";
+            if (dom.quickCoordXLabel) dom.quickCoordXLabel.textContent = legend.x.toFixed(1) + "%";
+            if (dom.quickCoordYLabel) dom.quickCoordYLabel.textContent = legend.y.toFixed(1) + "%";
+          });
+
+          function finishDrag(e) {
+            if (!dragging) return;
+            if (e) e.stopPropagation();
+            dragging = false;
+            if (moved) {
+              commitAndPersistCoords();
+              syncCalibFormFromSelected();
+              renderZonesOverlay();
+              renderSymbolsStrip();
+            } else {
+              renderZonesOverlay();
+              renderSymbolsStrip();
+            }
+          }
+
+          markerEl.addEventListener("pointerup", finishDrag);
+          markerEl.addEventListener("pointercancel", finishDrag);
+        }
+
+        /* Полоса символов внизу: для ненайденных подсказку на карте не даёт; ссылается только на уже найденных */
+        function renderSymbolsStrip() {
+          if (!dom.symbolsStrip) return;
+          dom.symbolsStrip.innerHTML = "";
+
+          LEGENDS.forEach(function (legend, idx) {
+            const isFound = state.foundIds.has(legend.id);
+            const isPulsingGreen = isFound && state.pulsingFoundId === legend.id;
+
+            const slot = document.createElement("div");
+            slot.className = "symbol-slot";
+            if (isFound) slot.classList.add("is-found");
+            if (isPulsingGreen) slot.classList.add("is-pulsing-green");
+            if (state.authorMode && state.selectedCalibId === legend.id) {
+              slot.style.borderColor = "#f3d494";
+              slot.style.boxShadow = "0 0 0 2px rgba(243, 212, 148, 0.32)";
+            }
+
+            const tick = document.createElement("span");
+            tick.className = "found-tick";
+            tick.textContent = "✓";
+
+            const img = document.createElement("img");
+            img.className = "symbol-avatar";
+            img.src = getPortraitSrc(legend);
+            img.alt = (idx + 1) + ". " + legend.name;
+            attachPortraitFallback(img, legend);
+
+            slot.appendChild(tick);
+            slot.appendChild(img);
+
+            slot.addEventListener("click", function () {
+              if (state.authorMode) {
+                state.selectedCalibId = legend.id;
+                syncCalibFormFromSelected();
+                renderZonesOverlay();
+                renderSymbolsStrip();
+                showToast("Выбрано: " + (idx + 1) + ". " + legend.name);
+                return;
+              }
+              if (isFound) {
+                state.pulsingFoundId = legend.id;
+                focusOnPercent(legend.x, legend.y, Math.max(state.scale, 1.85));
+                renderZonesOverlay();
+                renderSymbolsStrip();
+                if (state.pulseFoundTimer) window.clearTimeout(state.pulseFoundTimer);
+                state.pulseFoundTimer = window.setTimeout(function () {
+                  if (state.pulsingFoundId === legend.id) {
+                    state.pulsingFoundId = null;
+                    renderZonesOverlay();
+                    renderSymbolsStrip();
+                  }
+                }, 2600);
+              }
+            });
+
+            if (state.authorMode) {
+              const uploadBtn = document.createElement("button");
+              uploadBtn.type = "button";
+              uploadBtn.className = "slot-upload-plus";
+              uploadBtn.style.display = "flex";
+              uploadBtn.textContent = "+";
+              uploadBtn.title = "Загрузить портрет для «" + legend.name + "»";
+              uploadBtn.addEventListener("click", function (ev) {
+                ev.stopPropagation();
+                state.quickUploadLegendId = legend.id;
+                dom.quickSlotAvatarInput.value = "";
+                dom.quickSlotAvatarInput.click();
+              });
+              slot.appendChild(uploadBtn);
+            }
+
+            dom.symbolsStrip.appendChild(slot);
+          });
+        }
+
+        function bindStageGestures() {
+          const pointers = new Map();
+          let dragStartX = 0;
+          let dragStartY = 0;
+          let panStartX = 0;
+          let panStartY = 0;
+          let movedDistance = 0;
+          let pinchStartDist = 0;
+          let pinchStartScale = 1;
+
+          function getPinchDistance() {
+            const pts = Array.from(pointers.values());
+            if (pts.length < 2) return 0;
+            return Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          }
+
+          dom.stageFrame.addEventListener("pointerdown", function (e) {
+            if (state.authorMode && e.target.closest(".is-calib")) {
+              return;
+            }
+            pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            try {
+              dom.stageFrame.setPointerCapture(e.pointerId);
+            } catch (_err) {
+              /* Игнорируем */
+            }
+
+            if (pointers.size === 1) {
+              dragStartX = e.clientX;
+              dragStartY = e.clientY;
+              panStartX = state.panX;
+              panStartY = state.panY;
+              movedDistance = 0;
+            } else if (pointers.size === 2) {
+              pinchStartDist = Math.max(10, getPinchDistance());
+              pinchStartScale = state.scale;
+            }
+          });
+
+          dom.stageFrame.addEventListener("pointermove", function (e) {
+            if (!pointers.has(e.pointerId)) return;
+            pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+            if (pointers.size === 1) {
+              const dx = e.clientX - dragStartX;
+              const dy = e.clientY - dragStartY;
+              movedDistance = Math.max(movedDistance, Math.hypot(dx, dy));
+              if (state.scale > 1.005) {
+                state.panX = panStartX + dx;
+                state.panY = panStartY + dy;
+                scheduleCameraUpdate();
+              }
+            } else if (pointers.size === 2) {
+              const dist = getPinchDistance();
+              if (pinchStartDist > 0 && dist > 0) {
+                const rawScale = pinchStartScale * (dist / pinchStartDist);
+                const maxZoom = getMaxZoom();
+                const nextScale = rawScale <= 1.04 ? 1 : Math.max(1, Math.min(maxZoom, rawScale));
+                const pts = Array.from(pointers.values());
+                const midX = (pts[0].x + pts[1].x) / 2;
+                const midY = (pts[0].y + pts[1].y) / 2;
+                const rect = dom.stageFrame.getBoundingClientRect();
+                const cx = midX - rect.left;
+                const cy = midY - rect.top;
+
+                if (nextScale === 1) {
+                  state.scale = 1;
+                  state.panX = 0;
+                  state.panY = 0;
+                } else {
+                  const ratio = nextScale / state.scale;
+                  state.panX = cx - (cx - state.panX) * ratio;
+                  state.panY = cy - (cy - state.panY) * ratio;
+                  state.scale = nextScale;
+                }
+                scheduleCameraUpdate();
+              }
+            }
+          });
+
+          function onPointerEnd(e) {
+            const wasSingleTap = pointers.size === 1 && pointers.has(e.pointerId) && movedDistance < 6;
+            pointers.delete(e.pointerId);
+            if (pointers.size < 2) {
+              pinchStartDist = 0;
+            }
+            if (wasSingleTap) {
+              handleDirectStageClick(e.clientX, e.clientY);
+            }
+          }
+
+          dom.stageFrame.addEventListener("pointerup", onPointerEnd);
+          dom.stageFrame.addEventListener("pointercancel", onPointerEnd);
+
+          dom.stageFrame.addEventListener(
+            "wheel",
+            function (e) {
+              e.preventDefault();
+              const rect = dom.stageFrame.getBoundingClientRect();
+              const cx = e.clientX - rect.left;
+              const cy = e.clientY - rect.top;
+              const maxZoom = getMaxZoom();
+              const factor = e.deltaY < 0 ? 1.2 : 1 / 1.2;
+              let nextScale = state.scale * factor;
+              if (nextScale <= 1.03) {
+                state.scale = 1;
+                state.panX = 0;
+                state.panY = 0;
+                scheduleCameraUpdate();
+                return;
+              }
+              nextScale = Math.max(1, Math.min(maxZoom, nextScale));
+              const ratio = nextScale / state.scale;
+              state.panX = cx - (cx - state.panX) * ratio;
+              state.panY = cy - (cy - state.panY) * ratio;
+              state.scale = nextScale;
+              scheduleCameraUpdate();
+            },
+            { passive: false }
+          );
+        }
+
+        function populateCalibSelect() {
+          const fillSelect = function (selectEl) {
+            if (!selectEl) return;
+            selectEl.innerHTML = "";
+            LEGENDS.forEach(function (legend, idx) {
+              const opt = document.createElement("option");
+              opt.value = legend.id;
+              opt.textContent = (idx + 1) + ". " + legend.name;
+              selectEl.appendChild(opt);
+            });
+            selectEl.value = state.selectedCalibId;
+          };
+          fillSelect(dom.calibLegendSelect);
+          fillSelect(dom.quickCalibSelect);
+          syncCalibFormFromSelected();
+          updateExportTextarea();
+        }
+
+        function syncCalibFormFromSelected() {
+          const legend = getLegendById(state.selectedCalibId) || LEGENDS[0];
+          if (!legend) return;
+          if (dom.calibLegendSelect) dom.calibLegendSelect.value = legend.id;
+          if (dom.quickCalibSelect) dom.quickCalibSelect.value = legend.id;
+          if (dom.calibXInput) dom.calibXInput.value = String(legend.x);
+          if (dom.calibYInput) dom.calibYInput.value = String(legend.y);
+          if (dom.calibRInput) dom.calibRInput.value = String(legend.r);
+          if (dom.quickCoordXLabel) dom.quickCoordXLabel.textContent = legend.x.toFixed(1) + "%";
+          if (dom.quickCoordYLabel) dom.quickCoordYLabel.textContent = legend.y.toFixed(1) + "%";
+        }
+
+        function applyCalibNumbersToSelected() {
+          const legend = getLegendById(state.selectedCalibId);
+          if (!legend) return;
+          const x = parseFloat(dom.calibXInput.value);
+          const y = parseFloat(dom.calibYInput.value);
+          const r = parseFloat(dom.calibRInput.value);
+          if (!Number.isNaN(x)) legend.x = Number(Math.max(0, Math.min(100, x)).toFixed(1));
+          if (!Number.isNaN(y)) legend.y = Number(Math.max(0, Math.min(100, y)).toFixed(1));
+          if (!Number.isNaN(r)) legend.r = Number(Math.max(1.5, Math.min(25, r)).toFixed(1));
+          commitAndPersistCoords();
+          syncCalibFormFromSelected();
+          renderZonesOverlay();
+        }
+
+        function nudgeSelectedCoordinate(axis, delta) {
+          const legend = getLegendById(state.selectedCalibId);
+          if (!legend || (axis !== "x" && axis !== "y")) return;
+          legend[axis] = Number(Math.max(0, Math.min(100, legend[axis] + delta)).toFixed(1));
+          commitAndPersistCoords();
+          syncCalibFormFromSelected();
+          renderZonesOverlay();
+        }
+
+        function centerSelectedToViewport() {
+          const legend = getLegendById(state.selectedCalibId);
+          if (!legend) return;
+          const rect = dom.stageFrame.getBoundingClientRect();
+          const w = rect.width || 360;
+          const h = rect.height || 480;
+          const centerLocalX = (w * 0.5 - state.panX) / state.scale;
+          const centerLocalY = (h * 0.5 - state.panY) / state.scale;
+          legend.x = Number(Math.max(0, Math.min(100, (centerLocalX / w) * 100)).toFixed(1));
+          legend.y = Number(Math.max(0, Math.min(100, (centerLocalY / h) * 100)).toFixed(1));
+          commitAndPersistCoords("Центрировано и сохранено: " + legend.name + " (" + legend.x.toFixed(1) + "%, " + legend.y.toFixed(1) + "%)");
+          syncCalibFormFromSelected();
+          renderZonesOverlay();
+        }
+
+        function updateExportTextarea() {
+          const list = LEGENDS.map(function (item, idx) {
+            return {
+              number: idx + 1,
+              id: item.id,
+              name: item.name,
+              spanish: item.spanish,
+              x: Number(item.x.toFixed(1)),
+              y: Number(item.y.toFixed(1)),
+              r: Number(item.r.toFixed(1))
+            };
+          });
+          dom.coordsExportArea.value = JSON.stringify(list, null, 2);
+        }
+
+        function readImageFileAsDataUrl(file, onDone) {
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function () {
+            if (typeof reader.result === "string") {
+              onDone(reader.result);
+            }
+          };
+          reader.readAsDataURL(file);
+        }
+
+        function bindAuthorTools() {
+          dom.openAuthorModalBtn.addEventListener("click", function () {
+            populateCalibSelect();
+            dom.authorModal.classList.add("is-open");
+          });
+
+          dom.closeAuthorModalBtn.addEventListener("click", function () {
+            dom.authorModal.classList.remove("is-open");
+          });
+
+          dom.exitAuthorModeBtn.addEventListener("click", function () {
+            setAuthorMode(false);
+          });
+
+          if (dom.calibMarkersToggle) {
+            dom.calibMarkersToggle.addEventListener("change", function () {
+              state.showCalibMarkers = Boolean(dom.calibMarkersToggle.checked);
+              renderZonesOverlay();
+            });
+          }
+
+          dom.calibLegendSelect.addEventListener("change", function () {
+            state.selectedCalibId = dom.calibLegendSelect.value;
+            syncCalibFormFromSelected();
+            renderZonesOverlay();
+            renderSymbolsStrip();
+          });
+
+          if (dom.quickCalibSelect) {
+            dom.quickCalibSelect.addEventListener("change", function () {
+              state.selectedCalibId = dom.quickCalibSelect.value;
+              syncCalibFormFromSelected();
+              renderZonesOverlay();
+              renderSymbolsStrip();
+            });
+          }
+
+          if (dom.centerSelectedToViewBtn) {
+            dom.centerSelectedToViewBtn.addEventListener("click", centerSelectedToViewport);
+          }
+
+          if (dom.quickSaveCoordsBtn) {
+            dom.quickSaveCoordsBtn.addEventListener("click", function () {
+              commitAndPersistCoords();
+              renderZonesOverlay();
+            });
+          }
+
+          if (dom.modalSaveCoordsBtn) {
+            dom.modalSaveCoordsBtn.addEventListener("click", function () {
+              applyCalibNumbersToSelected();
+              commitAndPersistCoords();
+            });
+          }
+
+          document.querySelectorAll("[data-nudge-axis]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              const axis = btn.getAttribute("data-nudge-axis");
+              const delta = parseFloat(btn.getAttribute("data-nudge-delta") || "0");
+              if (!Number.isNaN(delta)) {
+                nudgeSelectedCoordinate(axis, delta);
+              }
+            });
+          });
+
+          dom.calibXInput.addEventListener("input", applyCalibNumbersToSelected);
+          dom.calibYInput.addEventListener("input", applyCalibNumbersToSelected);
+          dom.calibRInput.addEventListener("input", applyCalibNumbersToSelected);
+
+          dom.resetCalibBtn.addEventListener("click", function () {
+            try {
+              window.localStorage.removeItem(STORAGE_COORDS_KEY);
+            } catch (_err) {
+              /* Игнорируем */
+            }
+            const defaults = {
+              dragon_cueva_reguerillo: [38.5, 10.5, 5.2],
+              paparresolla: [24.0, 44.5, 5.2],
+              bruja_tajuna: [56.5, 57.5, 5.2],
+              grifo: [48.0, 6.2, 5.2],
+              duende_retiro: [25.0, 58.5, 5.2],
+              ratoncito_perez: [37.5, 59.5, 5.2],
+              gato_madrileno: [53.1, 84.1, 5.2],
+              oso_y_madrono: [65.0, 58.0, 5.4],
+              fantasma_siete_chimeneas: [24.5, 16.5, 5.4],
+              fantasma_palacio_linares: [56.5, 52.5, 5.0],
+              duendes_garabitas: [78.5, 41.5, 5.2],
+              cabeza_calle_cabeza: [76.0, 75.5, 5.4],
+              angel_navalagamella: [76.5, 53.0, 5.2],
+              el_gordo: [36.0, 74.0, 5.4]
+            };
+            LEGENDS.forEach(function (item) {
+              const d = defaults[item.id];
+              if (d) {
+                item.x = d[0];
+                item.y = d[1];
+                item.r = d[2];
+              }
+            });
+            syncCalibFormFromSelected();
+            updateExportTextarea();
+            renderZonesOverlay();
+            setCalibConfirmation("Координаты сброшены к исходным");
+            showToast("Координаты сброшены");
+          });
+
+          dom.copyCoordsBtn.addEventListener("click", function () {
+            dom.coordsExportArea.select();
+            try {
+              document.execCommand("copy");
+              showToast("JSON координат скопирован");
+            } catch (_err) {
+              showToast("Выделите текст и скопируйте вручную");
+            }
+          });
+
+          dom.bgFileInput.addEventListener("change", function (e) {
+            const file = e.target.files && e.target.files[0];
+            applyUploadedPanoramaFile(file);
+          });
+
+          if (dom.quickBgFileInput) {
+            dom.quickBgFileInput.addEventListener("change", function (e) {
+              const file = e.target.files && e.target.files[0];
+              applyUploadedPanoramaFile(file);
+            });
+          }
+
+          dom.singleAvatarInput.addEventListener("change", function (e) {
+            const file = e.target.files && e.target.files[0];
+            const legend = getLegendById(state.selectedCalibId);
+            if (!file || !legend) return;
+            readImageFileAsDataUrl(file, function (dataUrl) {
+              state.avatars[legend.id] = dataUrl;
+              persistAvatars();
+              renderSymbolsStrip();
+              showToast("Портрет обновлён: " + legend.name);
+            });
+          });
+
+          dom.quickSlotAvatarInput.addEventListener("change", function (e) {
+            const file = e.target.files && e.target.files[0];
+            const legend = getLegendById(state.quickUploadLegendId);
+            if (!file || !legend) return;
+            readImageFileAsDataUrl(file, function (dataUrl) {
+              state.avatars[legend.id] = dataUrl;
+              persistAvatars();
+              renderSymbolsStrip();
+              showToast("Портрет обновлён: " + legend.name);
+            });
+          });
+
+          dom.batchAvatarsInput.addEventListener("change", function (e) {
+            const files = Array.from((e.target.files) || []);
+            if (!files.length) return;
+            let count = 0;
+
+            files.forEach(function (file, idx) {
+              const lowerName = (file.name || "").toLowerCase();
+              let matched = LEGENDS.find(function (l) {
+                const baseFile = (l.defaultAvatar || "").split("/").pop().toLowerCase();
+                return (baseFile && lowerName.includes(baseFile.split(".")[0])) || lowerName.includes(l.id.toLowerCase());
+              });
+              if (!matched && LEGENDS[idx]) {
+                matched = LEGENDS[idx];
+              }
+              if (!matched) return;
+
+              readImageFileAsDataUrl(file, function (dataUrl) {
+                state.avatars[matched.id] = dataUrl;
+                count += 1;
+                persistAvatars();
+                renderSymbolsStrip();
+                showToast("Загружено портретов: " + count);
+              });
+            });
+          });
+
+          window.addEventListener("keydown", function (e) {
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && String(e.key).toLowerCase() === "e") {
+              e.preventDefault();
+              setAuthorMode(!state.authorMode);
+            }
+          });
+
+          try {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get("author") === "1") {
+              setAuthorMode(true);
+            }
+          } catch (_err) {
+            /* Игнорируем */
+          }
+        }
+
+        function initApp() {
+          renderSceneCanvas();
+          renderZonesOverlay();
+          renderSymbolsStrip();
+          bindTreeTrigger();
+          bindStageGestures();
+          bindAuthorTools();
+
+          dom.overviewBtn.addEventListener("click", resetOverview);
+          dom.hintBtn.addEventListener("click", triggerHint);
+          dom.closeLegendModalBtn.addEventListener("click", closeLegendModal);
+          dom.continueLegendBtn.addEventListener("click", closeLegendModal);
+          dom.closeCompletionModalBtn.addEventListener("click", function () {
+            dom.completionModal.classList.remove("is-open");
+          });
+          dom.replayGameBtn.addEventListener("click", resetReplayGame);
+
+          window.addEventListener("resize", function () {
+            renderSceneCanvas();
+            renderZonesOverlay();
+            applyCameraNow();
+          });
+
+          attemptLoadDefaultPanorama();
+
+          if (state.foundIds.size >= LEGENDS.length) {
+            openCompletionModal();
+          }
+        }
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", initApp);
+        } else {
+          initApp();
+        }
+      } catch (_err) {
+        renderEmergencyDarkCanvas("Plaza Mayor · Рождественская ярмарка");
+      }
+    })();
+  </script>
+</body>
+</html>
