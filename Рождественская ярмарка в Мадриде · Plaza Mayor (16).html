@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Рождественская ярмарка в Мадриде · Plaza Mayor</title>
+  <!-- Предзагрузка основной карты без схематичных заглушек -->
+  <link rel="preload" as="image" href="./15.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #120f0c;
+      --bg-surface: #181410;
+      --bg-card: #221c17;
+      --gold-ink: #f5e6c8;
+      --gold-sub: #e6d3ad;
+      --gold-border: rgba(245, 230, 200, 0.28);
+      --gold-strong: rgba(245, 230, 200, 0.72);
+      --ink-cream: #f4ede2;
+      --ink-muted: #b5a99a;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-base);
+      background: radial-gradient(circle at 50% 18%, #211b16 0%, #120f0c 82%);
+      color: var(--gold-ink);
+      font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    /* Единый плотный вертикальный стек по центру экрана без пустых разрывов */
+    .app-shell {
+      width: 100%;
+      max-width: 680px;
+      height: 100dvh;
+      max-height: 100dvh;
+      margin: 0 auto;
+      padding: 8px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    /* Верхняя шапка */
+    .header {
+      flex-shrink: 0;
+      width: 100%;
+      text-align: center;
+    }
+
+    .header-title {
+      margin: 0;
+      font-family: "Marck Script", cursive;
+      font-size: clamp(22px, 5.9vw, 28px);
+      font-weight: 400;
+      line-height: 1.18;
+      color: var(--gold-ink);
+      white-space: nowrap;
+      text-align: center;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+    }
+
+    .header-subrow {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: fit-content;
+      margin: 3px auto 0;
+    }
+
+    .header-subtitle {
+      font-family: "Marck Script", cursive;
+      font-size: 16.5px;
+      line-height: 1.2;
+      color: var(--gold-sub);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .header-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 92px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-border);
+      background: rgba(245, 230, 200, 0.06);
+      color: var(--gold-ink);
+      font-family: "Montserrat", sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1.2;
+      text-align: center;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .header-action-btn:hover {
+      background: rgba(245, 230, 200, 0.14);
+      border-color: rgba(245, 230, 200, 0.52);
+    }
+
+    .header-action-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Контейнер карты: размеры подстраиваются строго под естественные пропорции 15.jpg */
+    #mapViewport {
+      position: relative;
+      flex-shrink: 0;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(245, 230, 200, 0.24);
+      background: #181410;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      touch-action: none;
+      user-select: none;
+    }
+
+    #mapStage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      will-change: transform;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #mapStage.is-gesturing {
+      transition: none;
+    }
+
+    #mapImg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: fill;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    #mapImg.is-hidden {
+      opacity: 0;
+    }
+
+    /* Интерактивные зоны персонажей */
+    .hotspot-zone {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .hotspot-zone.is-found {
+      border: 2px solid rgba(245, 230, 200, 0.92);
+      background: radial-gradient(circle, rgba(245, 230, 200, 0.3) 0%, rgba(245, 230, 200, 0.06) 68%, transparent 100%);
+      box-shadow: 0 0 14px rgba(245, 230, 200, 0.72), inset 0 0 8px rgba(255, 255, 255, 0.35);
+      animation: foundPop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes foundPop {
+      0% {
+        transform: translate(-50%, -50%) scale(0.35);
+        opacity: 0;
+      }
+      70% {
+        transform: translate(-50%, -50%) scale(1.16);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+      }
+    }
+
+    .hotspot-zone.is-hinted {
+      border: 2.5px solid #fff8e7;
+      background: radial-gradient(circle, rgba(255, 232, 163, 0.38) 0%, rgba(245, 230, 200, 0.12) 65%, transparent 100%);
+      box-shadow: 0 0 22px rgba(255, 224, 130, 0.95), 0 0 40px rgba(245, 230, 200, 0.55);
+      animation: hintPulseRing 1s ease-in-out infinite;
+      z-index: 5;
+    }
+
+    @keyframes hintPulseRing {
+      0%, 100% {
+        transform: translate(-50%, -50%) scale(0.92);
+        opacity: 1;
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.26);
+        opacity: 0.55;
+      }
+    }
+
+    .miss-ripple {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1.5px solid rgba(245, 230, 200, 0.5);
+      pointer-events: none;
+      animation: missFade 0.45s ease-out forwards;
+    }
+
+    @keyframes missFade {
+      0% {
+        transform: translate(-50%, -50%) scale(0.4);
+        opacity: 0.85;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1.5);
+        opacity: 0;
+      }
+    }
+
+    /* Нижняя лента персонажей — располагается сразу под картой */
+    .tray-footer {
+      flex-shrink: 0;
+      width: 100%;
+      margin-top: -2px;
+    }
+
+    .tray-scroll {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 3px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(245, 230, 200, 0.28) transparent;
+    }
+
+    .tray-scroll::-webkit-scrollbar {
+      height: 3px;
+    }
+
+    .tray-scroll::-webkit-scrollbar-thumb {
+      background: rgba(245, 230, 200, 0.3);
+      border-radius: 9999px;
+    }
+
+    .tray-card {
+      position: relative;
+      flex-shrink: 0;
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      overflow: hidden;
+      background-color: #f7f2e7;
+      border: 1.5px solid rgba(245, 230, 200, 0.34);
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .tray-card:hover {
+      transform: translateY(-1px) scale(1.03);
+    }
+
+    .tray-card:active {
+      transform: scale(0.95);
+    }
+
+    .tray-card.is-selected {
+      border-color: #f5e6c8;
+      box-shadow: 0 0 0 2px rgba(245, 230, 200, 0.55);
+    }
+
+    .tray-card.is-found {
+      border: 2px solid #f5d487;
+      box-shadow: 0 0 10px rgba(245, 212, 135, 0.4);
+    }
+
+    .tray-card img {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .tray-card-fallback {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #f7f2e7;
+      color: #181410;
+      font-family: "Montserrat", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .tray-check {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      z-index: 3;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #22c55e;
+      color: #ffffff;
+      border: 1.5px solid #14110f;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Модальные окна без внешних CSS-фреймворков */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.76);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.is-hidden {
+      display: none;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      border-radius: 24px;
+      background: #1e1a17;
+      border: 1px solid rgba(245, 230, 200, 0.35);
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      color: var(--ink-cream);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .modal-avatar-wrap {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #f7f2e7;
+      border: 1px solid rgba(245, 230, 200, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .modal-avatar-fallback {
+      font-size: 14px;
+      font-weight: 700;
+      color: #181410;
+    }
+
+    .modal-avatar-img {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .modal-badge {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(245, 230, 200, 0.8);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .modal-script-title {
+      margin: 0;
+      font-family: "Marck Script", cursive;
+      font-size: 26px;
+      font-weight: 400;
+      line-height: 1.15;
+      color: var(--gold-ink);
+    }
+
+    .modal-story {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #e8dfd3;
+    }
+
+    .modal-hint-box {
+      border-radius: 16px;
+      background: #27211c;
+      border: 1px solid rgba(245, 230, 200, 0.2);
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #d6c7b2;
+      margin-bottom: 16px;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-progress {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .modal-primary-btn {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: none;
+      background: var(--gold-ink);
+      color: #181410;
+      font-family: "Montserrat", sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: filter 0.15s ease, transform 0.12s ease;
+    }
+
+    .modal-primary-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .modal-primary-btn:active {
+      transform: scale(0.96);
+    }
+
+    .modal-secondary-btn {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 230, 200, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--ink-cream);
+      font-family: "Montserrat", sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .modal-secondary-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .victory-card {
+      text-align: center;
+    }
+
+    .victory-emoji {
+      font-size: 36px;
+      margin-bottom: 6px;
+    }
+
+    .victory-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="appRoot" class="app-shell">
+    <!-- Верхняя шапка -->
+    <header id="appHeader" class="header">
+      <h1 class="header-title">Рождественская ярмарка в Мадриде</h1>
+      <div class="header-subrow">
+        <button id="btnOverview" type="button" class="header-action-btn">Обзор</button>
+        <span class="header-subtitle">· Plaza Mayor ·</span>
+        <button id="btnHint" type="button" class="header-action-btn">Подсказка</button>
+      </div>
+    </header>
+
+    <!-- Карта (строго по естественным пропорциям 15.jpg, без пустых полос) -->
+    <div id="mapViewport">
+      <div id="mapStage">
+        <img id="mapImg" src="./15.jpg" alt="" draggable="false" />
+      </div>
+    </div>
+
+    <!-- Нижняя лента карточек 01–14 сразу под картой -->
+    <footer id="appFooter" class="tray-footer">
+      <div id="characterTray" class="tray-scroll"></div>
+    </footer>
+  </div>
+
+  <!-- Модальное окно «ЛЕГЕНДА МАДРИДА» -->
+  <div id="legendModal" class="modal-backdrop is-hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-avatar-wrap">
+          <span id="modalAvatarFallback" class="modal-avatar-fallback"></span>
+          <img id="modalAvatar" src="" alt="" class="modal-avatar-img" />
+        </div>
+        <div>
+          <div id="modalBadge" class="modal-badge">ЛЕГЕНДА МАДРИДА</div>
+          <h2 id="modalTitle" class="modal-script-title"></h2>
+        </div>
+      </div>
+      <p id="modalStory" class="modal-story"></p>
+      <div id="modalHintBox" class="modal-hint-box"></div>
+      <div class="modal-footer">
+        <span id="modalProgressText" class="modal-progress"></span>
+        <button id="btnCloseModal" type="button" class="modal-primary-btn">Искать на карте</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно победы -->
+  <div id="victoryModal" class="modal-backdrop is-hidden">
+    <div class="modal-card victory-card">
+      <div class="victory-emoji">🎄✨</div>
+      <h2 class="modal-script-title" style="font-size: 30px; margin-bottom: 8px;">Все 14 легенд найдены!</h2>
+      <p class="modal-story" style="margin-bottom: 18px;">
+        Вы отыскали всех сказочных и исторических персонажей рождественской ярмарки на Plaza Mayor в Мадриде.
+      </p>
+      <div class="victory-actions">
+        <button id="btnPlayAgain" type="button" class="modal-primary-btn">Сыграть ещё раз</button>
+        <button id="btnCloseVictory" type="button" class="modal-secondary-btn">Осмотреть карту</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_FOUND_KEY = "madrid_found_v4";
+
+      /* Все 14 легенд Мадрида с точными координатами на 15.jpg */
+      const LEGENDS = [
+        {
+          id: "01",
+          img: "./01.jpg",
+          name: "Дракон Куэва де Монтес",
+          x: 18.6,
+          y: 45.4,
+          r: 5.2,
+          desc: "Дракон Куэва де Монтес (Dragón) — древний геральдический символ Мадрида. По преданию, его каменное изображение красовалось ещё на воротах Пуэрта-Серрада, напоминая о корнях города со времён античной Мантуи Карпетанской.",
+          hint: "Ищите крылатого зелёного дракона у ярмарочных рядов и ёлки в левой части площади."
+        },
+        {
+          id: "02",
+          img: "./02.jpg",
+          name: "Призрак инквизитора",
+          x: 25.4,
+          y: 41.2,
+          r: 5.0,
+          desc: "Таинственный монах-призрак в тёмном капюшоне с фонарём, бесшумно скользящий вдоль старинных галерей Каса-де-ла-Панадерия в зимние сумерки.",
+          hint: "Присмотритесь к фигуре в тёмном капюшоне с фонарём у аркады Каса-де-ла-Панадерия."
+        },
+        {
+          id: "03",
+          img: "./03.jpg",
+          name: "Старый алхимик Мадрида",
+          x: 56.5,
+          y: 55.8,
+          r: 5.0,
+          desc: "Старый алхимик в остроконечной шляпе и с резным посохом, хранящий рецепты рождественских эликсиров и тайные знания старого Мадрида.",
+          hint: "Ищите волшебника в остроконечной шляпе с посохом возле центрального фонтана."
+        },
+        {
+          id: "04",
+          img: "./04.jpg",
+          name: "Крылатый грифон Каса-де-ла-Панадерия",
+          x: 27.8,
+          y: 20.5,
+          r: 5.5,
+          desc: "Каменный крылатый грифон на парапете парадного здания с фресками — величественный страж площади Пласа-Майор, соединяющий зоркость орла и силу льва.",
+          hint: "Поднимите взгляд на крышу парадного здания с фресками в верхней левой части площади."
+        },
+        {
+          id: "05",
+          img: "./05.jpg",
+          name: "Лесной дух Эль-Ретиро",
+          x: 34.2,
+          y: 57.5,
+          r: 4.8,
+          desc: "Маленький лесной дух в зелёном колпаке и кафтане из королевского парка Эль-Ретиро, пришедший на ярмарку подарить гостям праздничное настроение.",
+          hint: "Ищите маленького эльфа в зелёном колпаке и кафтане недалеко от фонтана."
+        },
+        {
+          id: "06",
+          img: "./06.jpg",
+          name: "Мышонок Перес",
+          x: 41.2,
+          y: 57.2,
+          r: 4.6,
+          desc: "Мышонок Перес (Ratoncito Pérez) — самый любимый сказочный персонаж Мадрида, который живёт на улице Ареналь и оставляет детям подарки вместо выпавших молочных зубов.",
+          hint: "Посмотрите слева от фонтана — там прогуливается знаменитый мадридский мышонок."
+        },
+        {
+          id: "07",
+          img: "./07.jpg",
+          name: "Привидения старых крыш",
+          x: 36.4,
+          y: 11.2,
+          r: 5.2,
+          desc: "Полупрозрачные духи старого Мадрида, парящие над черепичными крышами и дымоходами под звёздным рождественским небом.",
+          hint: "Загляните в ночное небо над черепичными крышами наверху слева."
+        },
+        {
+          id: "08",
+          img: "./08.jpg",
+          name: "Белая дама Пласа-Майор",
+          x: 63.5,
+          y: 45.2,
+          r: 5.0,
+          desc: "Таинственная дама в белом подвенечном платье, появляющаяся среди праздничной толпы как напоминание о романтических легендах старого Мадрида.",
+          hint: "Ищите фигуру в белом подвенечном платье в правой центральной части площади."
+        },
+        {
+          id: "09",
+          img: "./09.jpg",
+          name: "Белый кролик ярмарки",
+          x: 70.8,
+          y: 46.8,
+          r: 4.6,
+          desc: "Белоснежный кролик с длинными ушками, заглянувший к праздничным витринам со сладостями и игрушками.",
+          hint: "Посмотрите возле торговых палаток справа — там стоит белый кролик."
+        },
+        {
+          id: "10",
+          img: "./10.jpg",
+          name: "Медведь и земляничное дерево",
+          x: 68.5,
+          y: 55.2,
+          r: 5.2,
+          desc: "Медведь и земляничное дерево (El Oso y el Madroño) — главный геральдический символ Мадрида, олицетворяющий гармонию города и природы.",
+          hint: "Ищите бурого медвежонка рядом с деревцем с красными плодами справа от фонтана."
+        },
+        {
+          id: "11",
+          img: "./11.jpg",
+          name: "Спящий дракончик у лавки",
+          x: 36.2,
+          y: 76.5,
+          r: 5.0,
+          desc: "Маленький зелёный дракончик, уютно свернувшийся клубком у нижних торговых рядов под тёплым светом ярмарочных гирлянд.",
+          hint: "Осмотрите нижние торговые ряды — у одной из лавок свернулся маленький зелёный дракончик."
+        },
+        {
+          id: "12",
+          img: "./12.jpg",
+          name: "Рыжий кот с крыш Мадрида",
+          x: 50.2,
+          y: 81.2,
+          r: 4.8,
+          desc: "Рыжий кот (Gato) — символ коренных мадридцев в четвёртом поколении, которых в Испании с гордостью называют «котами» за любовь к прогулкам по черепичным крышам.",
+          hint: "Посмотрите на черепичную крышу в нижней части карты по центру."
+        },
+        {
+          id: "13",
+          img: "./13.jpg",
+          name: "Ангел-хранитель ярмарки",
+          x: 64.5,
+          y: 27.5,
+          r: 4.8,
+          desc: "Маленький крылатый ангел-хранитель рождественской ярмарки, парящий у фонаря в глубине площади и оберегающий праздничный уют.",
+          hint: "Ищите маленького крылатого ангела у верхнего фонаря справа."
+        },
+        {
+          id: "14",
+          img: "./14.jpg",
+          name: "Страж башни",
+          x: 78.2,
+          y: 63.5,
+          r: 5.2,
+          desc: "Загадочный страж у подножия высокой каменной башни, хранящий ключи от старинных колоколен и подземных ходов вокруг Пласа-Майор.",
+          hint: "Осмотрите площадь у подножия высокой каменной башни справа."
+        }
+      ];
+
+      function readFoundIds() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_FOUND_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_err) {
+          return [];
+        }
+      }
+
+      function saveFoundIds(setObj) {
+        try {
+          window.localStorage.setItem(STORAGE_FOUND_KEY, JSON.stringify(Array.from(setObj)));
+        } catch (_err) {
+          /* Игнорируем ограничения localStorage */
+        }
+      }
+
+      const foundIds = new Set(readFoundIds());
+
+      const state = {
+        naturalRatio: 0.75,
+        triedFallbackMap: false,
+        scale: 1,
+        tx: 0,
+        ty: 0,
+        minScale: 1,
+        maxScale: 3.2,
+        selectedLegendId: null,
+        modalLegendId: null,
+        modalMode: "inspect",
+        hintId: null,
+        hintTimer: null,
+        pointers: new Map(),
+        isDragging: false,
+        dragMoved: false,
+        dragStartX: 0,
+        dragStartY: 0,
+        dragOriginTx: 0,
+        dragOriginTy: 0,
+        lastTapTime: 0,
+        lastTapX: 0,
+        lastTapY: 0,
+        pinchStartDist: 0,
+        pinchStartScale: 1,
+        pinchCenterX: 0,
+        pinchCenterY: 0,
+        pinchOriginTx: 0,
+        pinchOriginTy: 0
+      };
+
+      const dom = {
+        appRoot: document.getElementById("appRoot"),
+        appHeader: document.getElementById("appHeader"),
+        appFooter: document.getElementById("appFooter"),
+        mapViewport: document.getElementById("mapViewport"),
+        mapStage: document.getElementById("mapStage"),
+        mapImg: document.getElementById("mapImg"),
+        characterTray: document.getElementById("characterTray"),
+        btnOverview: document.getElementById("btnOverview"),
+        btnHint: document.getElementById("btnHint"),
+        legendModal: document.getElementById("legendModal"),
+        modalAvatar: document.getElementById("modalAvatar"),
+        modalAvatarFallback: document.getElementById("modalAvatarFallback"),
+        modalBadge: document.getElementById("modalBadge"),
+        modalTitle: document.getElementById("modalTitle"),
+        modalStory: document.getElementById("modalStory"),
+        modalHintBox: document.getElementById("modalHintBox"),
+        modalProgressText: document.getElementById("modalProgressText"),
+        btnCloseModal: document.getElementById("btnCloseModal"),
+        victoryModal: document.getElementById("victoryModal"),
+        btnPlayAgain: document.getElementById("btnPlayAgain"),
+        btnCloseVictory: document.getElementById("btnCloseVictory")
+      };
+
+      const hotspotElements = new Map();
+
+      /* Вычисляем точный размер #mapViewport под естественные пропорции 15.jpg,
+         чтобы не было ни чёрных полос, ни обрезки, а нижняя панель стояла вплотную под картой */
+      function updateViewportSize() {
+        const rootRect = dom.appRoot.getBoundingClientRect();
+        const headerH = dom.appHeader.getBoundingClientRect().height;
+        const footerH = dom.appFooter.getBoundingClientRect().height;
+
+        /* Учитываем padding (18px по вертикали, 24px по горизонтали) и компактные gap (2 * 8px) */
+        const availW = Math.max(120, rootRect.width - 24);
+        const availH = Math.max(120, rootRect.height - headerH - footerH - 36);
+        const ratio = state.naturalRatio > 0 ? state.naturalRatio : 0.75;
+
+        const targetH = Math.min(availW / ratio, availH);
+        const targetW = targetH * ratio;
+
+        dom.mapViewport.style.width = Math.floor(targetW) + "px";
+        dom.mapViewport.style.height = Math.floor(targetH) + "px";
+        clampAndApplyCamera();
+      }
+
+      if (typeof ResizeObserver !== "undefined") {
+        const resizeObserver = new ResizeObserver(function () {
+          updateViewportSize();
+        });
+        resizeObserver.observe(dom.appRoot);
+        resizeObserver.observe(dom.appHeader);
+        resizeObserver.observe(dom.appFooter);
+      }
+      window.addEventListener("resize", updateViewportSize);
+
+      dom.mapImg.addEventListener("load", function () {
+        if (dom.mapImg.naturalWidth > 0 && dom.mapImg.naturalHeight > 0) {
+          state.naturalRatio = dom.mapImg.naturalWidth / dom.mapImg.naturalHeight;
+          dom.mapImg.classList.remove("is-hidden");
+          updateViewportSize();
+        }
+      });
+
+      dom.mapImg.addEventListener("error", function () {
+        if (!state.triedFallbackMap) {
+          state.triedFallbackMap = true;
+          dom.mapImg.src = "./15.png";
+          return;
+        }
+        dom.mapImg.classList.add("is-hidden");
+        updateViewportSize();
+      });
+
+      if (dom.mapImg.complete) {
+        if (dom.mapImg.naturalWidth > 0 && dom.mapImg.naturalHeight > 0) {
+          state.naturalRatio = dom.mapImg.naturalWidth / dom.mapImg.naturalHeight;
+          dom.mapImg.classList.remove("is-hidden");
+        }
+      }
+
+      /* Ограничиваем камеру границами карты */
+      function clampAndApplyCamera() {
+        const rect = dom.mapViewport.getBoundingClientRect();
+        const w = rect.width || 1;
+        const h = rect.height || 1;
+
+        state.scale = Math.max(state.minScale, Math.min(state.maxScale, state.scale));
+        if (state.scale <= 1.001) {
+          state.scale = 1;
+          state.tx = 0;
+          state.ty = 0;
+        } else {
+          const minTx = w - w * state.scale;
+          const minTy = h - h * state.scale;
+          state.tx = Math.min(0, Math.max(minTx, state.tx));
+          state.ty = Math.min(0, Math.max(minTy, state.ty));
+        }
+
+        dom.mapStage.style.transform =
+          "translate3d(" + state.tx.toFixed(2) + "px, " + state.ty.toFixed(2) + "px, 0) scale(" + state.scale.toFixed(4) + ")";
+      }
+
+      function resetOverview() {
+        dom.mapStage.classList.remove("is-gesturing");
+        state.scale = 1;
+        state.tx = 0;
+        state.ty = 0;
+        clampAndApplyCamera();
+      }
+
+      function zoomAtPoint(newScale, clientX, clientY) {
+        const rect = dom.mapViewport.getBoundingClientRect();
+        const localX = clientX - rect.left;
+        const localY = clientY - rect.top;
+
+        const clampedScale = Math.max(state.minScale, Math.min(state.maxScale, newScale));
+        const ratio = clampedScale / state.scale;
+
+        state.tx = localX - (localX - state.tx) * ratio;
+        state.ty = localY - (localY - state.ty) * ratio;
+        state.scale = clampedScale;
+        clampAndApplyCamera();
+      }
+
+      function focusCameraOnLegend(item, targetScale) {
+        const rect = dom.mapViewport.getBoundingClientRect();
+        const w = rect.width || 1;
+        const h = rect.height || 1;
+        const clampedScale = Math.max(state.minScale, Math.min(state.maxScale, targetScale || 2.15));
+        const targetPxX = (item.x / 100) * w;
+        const targetPxY = (item.y / 100) * h;
+
+        dom.mapStage.classList.remove("is-gesturing");
+        state.scale = clampedScale;
+        state.tx = w * 0.5 - targetPxX * clampedScale;
+        state.ty = h * 0.5 - targetPxY * clampedScale;
+        clampAndApplyCamera();
+      }
+
+      function triggerHintHighlight(item) {
+        state.selectedLegendId = item.id;
+        state.hintId = item.id;
+        renderTray();
+        syncHotspotVisuals();
+        focusCameraOnLegend(item, 2.15);
+
+        if (state.hintTimer) clearTimeout(state.hintTimer);
+        state.hintTimer = setTimeout(function () {
+          state.hintId = null;
+          syncHotspotVisuals();
+        }, 4200);
+      }
+
+      /* Создаём интерактивные зоны персонажей поверх карты */
+      function buildHotspots() {
+        LEGENDS.forEach(function (item) {
+          const zone = document.createElement("button");
+          zone.type = "button";
+          zone.className = "hotspot-zone";
+          zone.dataset.id = item.id;
+          zone.setAttribute("aria-label", item.name);
+          zone.style.left = item.x + "%";
+          zone.style.top = item.y + "%";
+          zone.style.width = item.r * 2 + "%";
+
+          dom.mapStage.appendChild(zone);
+          hotspotElements.set(item.id, zone);
+        });
+        syncHotspotVisuals();
+      }
+
+      function syncHotspotVisuals() {
+        LEGENDS.forEach(function (item) {
+          const zone = hotspotElements.get(item.id);
+          if (!zone) return;
+          zone.classList.toggle("is-found", foundIds.has(item.id));
+          zone.classList.toggle("is-hinted", state.hintId === item.id && !foundIds.has(item.id));
+        });
+      }
+
+      function spawnMissEffect(clientX, clientY) {
+        const rect = dom.mapViewport.getBoundingClientRect();
+        const localX = (clientX - rect.left - state.tx) / state.scale;
+        const localY = (clientY - rect.top - state.ty) / state.scale;
+        const pctX = (localX / Math.max(1, rect.width)) * 100;
+        const pctY = (localY / Math.max(1, rect.height)) * 100;
+
+        if (pctX < 0 || pctX > 100 || pctY < 0 || pctY > 100) return;
+
+        const ripple = document.createElement("div");
+        ripple.className = "miss-ripple";
+        ripple.style.left = pctX + "%";
+        ripple.style.top = pctY + "%";
+        dom.mapStage.appendChild(ripple);
+        setTimeout(function () {
+          if (ripple.parentNode) ripple.parentNode.removeChild(ripple);
+        }, 480);
+      }
+
+      /* Нижняя лента персонажей */
+      function renderTray() {
+        dom.characterTray.innerHTML = "";
+
+        LEGENDS.forEach(function (item) {
+          const isFound = foundIds.has(item.id);
+          const isSelected = state.selectedLegendId === item.id;
+
+          const card = document.createElement("button");
+          card.type = "button";
+          card.dataset.id = item.id;
+          card.title = item.name;
+          card.className =
+            "tray-card" +
+            (isFound ? " is-found" : "") +
+            (isSelected ? " is-selected" : "");
+
+          const fallback = document.createElement("span");
+          fallback.className = "tray-card-fallback";
+          fallback.textContent = item.id;
+          card.appendChild(fallback);
+
+          const img = document.createElement("img");
+          img.src = item.img;
+          img.alt = "";
+          img.onerror = function () {
+            img.style.display = "none";
+          };
+          card.appendChild(img);
+
+          if (isFound) {
+            const check = document.createElement("span");
+            check.className = "tray-check";
+            check.textContent = "✓";
+            card.appendChild(check);
+          }
+
+          card.addEventListener("click", function () {
+            state.selectedLegendId = item.id;
+            renderTray();
+            openLegendModal(item, false);
+          });
+
+          dom.characterTray.appendChild(card);
+        });
+      }
+
+      /* Модальное окно «ЛЕГЕНДА МАДРИДА» */
+      function openLegendModal(item, justFound) {
+        state.modalLegendId = item.id;
+        state.modalMode = justFound ? "found" : "inspect";
+
+        dom.modalAvatarFallback.textContent = item.id;
+        dom.modalAvatar.style.display = "block";
+        dom.modalAvatar.onerror = function () {
+          dom.modalAvatar.style.display = "none";
+        };
+        dom.modalAvatar.src = item.img;
+        dom.modalAvatar.alt = "";
+
+        const isFound = foundIds.has(item.id);
+        dom.modalBadge.textContent = justFound ? "ПЕРСОНАЖ НАЙДЕН!" : "ЛЕГЕНДА МАДРИДА";
+        dom.modalTitle.textContent = item.name;
+        dom.modalStory.textContent = item.desc;
+        dom.modalHintBox.textContent = isFound
+          ? "Персонаж уже найден и отмечен золотистым свечением на карте Plaza Mayor."
+          : "Подсказка: " + item.hint;
+        dom.modalProgressText.textContent = "Открыто легенд: " + foundIds.size + " из " + LEGENDS.length;
+
+        if (justFound) {
+          dom.btnCloseModal.textContent = "Продолжить поиск";
+        } else if (isFound) {
+          dom.btnCloseModal.textContent = "Показать на карте";
+        } else {
+          dom.btnCloseModal.textContent = "Искать на карте";
+        }
+
+        dom.legendModal.classList.remove("is-hidden");
+      }
+
+      function handleTapOnMap(clientX, clientY) {
+        const targetZone = document.elementFromPoint(clientX, clientY);
+        const zoneBtn = targetZone && targetZone.closest ? targetZone.closest(".hotspot-zone") : null;
+
+        let matchedItem = null;
+        if (zoneBtn && zoneBtn.dataset.id) {
+          matchedItem = LEGENDS.find(function (l) {
+            return l.id === zoneBtn.dataset.id;
+          });
+        } else {
+          const rect = dom.mapViewport.getBoundingClientRect();
+          const localX = (clientX - rect.left - state.tx) / state.scale;
+          const localY = (clientY - rect.top - state.ty) / state.scale;
+          const pctX = (localX / Math.max(1, rect.width)) * 100;
+          const pctY = (localY / Math.max(1, rect.height)) * 100;
+          const aspect = rect.width / Math.max(1, rect.height);
+
+          let bestDist = Infinity;
+          LEGENDS.forEach(function (item) {
+            const dx = pctX - item.x;
+            const dy = (pctY - item.y) / aspect;
+            const dist = Math.hypot(dx, dy);
+            if (dist <= item.r * 1.1 && dist < bestDist) {
+              bestDist = dist;
+              matchedItem = item;
+            }
+          });
+        }
+
+        if (matchedItem) {
+          const alreadyFound = foundIds.has(matchedItem.id);
+          if (!alreadyFound) {
+            foundIds.add(matchedItem.id);
+            saveFoundIds(foundIds);
+          }
+          state.selectedLegendId = matchedItem.id;
+          if (state.hintId === matchedItem.id) {
+            state.hintId = null;
+          }
+          renderTray();
+          syncHotspotVisuals();
+          openLegendModal(matchedItem, !alreadyFound);
+        } else {
+          spawnMissEffect(clientX, clientY);
+        }
+      }
+
+      /* Обработка жестов: тап, двойной тап, панорамирование и pinch-to-zoom */
+      dom.mapViewport.addEventListener("pointerdown", function (e) {
+        dom.mapViewport.setPointerCapture(e.pointerId);
+        dom.mapStage.classList.add("is-gesturing");
+        state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (state.pointers.size === 1) {
+          state.isDragging = true;
+          state.dragMoved = false;
+          state.dragStartX = e.clientX;
+          state.dragStartY = e.clientY;
+          state.dragOriginTx = state.tx;
+          state.dragOriginTy = state.ty;
+        } else if (state.pointers.size === 2) {
+          state.isDragging = false;
+          state.dragMoved = true;
+          const pts = Array.from(state.pointers.values());
+          state.pinchStartDist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+          state.pinchStartScale = state.scale;
+          const rect = dom.mapViewport.getBoundingClientRect();
+          state.pinchCenterX = (pts[0].x + pts[1].x) / 2 - rect.left;
+          state.pinchCenterY = (pts[0].y + pts[1].y) / 2 - rect.top;
+          state.pinchOriginTx = state.tx;
+          state.pinchOriginTy = state.ty;
+        }
+      });
+
+      dom.mapViewport.addEventListener("pointermove", function (e) {
+        if (!state.pointers.has(e.pointerId)) return;
+        state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (state.pointers.size === 2) {
+          const pts = Array.from(state.pointers.values());
+          const dist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+          const nextScale = Math.max(state.minScale, Math.min(state.maxScale, state.pinchStartScale * (dist / state.pinchStartDist)));
+          const ratio = nextScale / state.pinchStartScale;
+          state.scale = nextScale;
+          state.tx = state.pinchCenterX - (state.pinchCenterX - state.pinchOriginTx) * ratio;
+          state.ty = state.pinchCenterY - (state.pinchCenterY - state.pinchOriginTy) * ratio;
+          clampAndApplyCamera();
+          return;
+        }
+
+        if (state.pointers.size === 1 && state.isDragging) {
+          const dx = e.clientX - state.dragStartX;
+          const dy = e.clientY - state.dragStartY;
+          if (Math.hypot(dx, dy) > 6) {
+            state.dragMoved = true;
+          }
+          if (state.dragMoved && state.scale > 1) {
+            state.tx = state.dragOriginTx + dx;
+            state.ty = state.dragOriginTy + dy;
+            clampAndApplyCamera();
+          }
+        }
+      });
+
+      function finishPointer(e) {
+        const wasSingleTap = state.pointers.size === 1 && state.isDragging && !state.dragMoved;
+        state.pointers.delete(e.pointerId);
+
+        if (state.pointers.size === 0) {
+          state.isDragging = false;
+          dom.mapStage.classList.remove("is-gesturing");
+        }
+
+        if (wasSingleTap && e.type === "pointerup") {
+          const now = Date.now();
+          const distFromLastTap = Math.hypot(e.clientX - state.lastTapX, e.clientY - state.lastTapY);
+
+          if (now - state.lastTapTime < 280 && distFromLastTap < 28) {
+            state.lastTapTime = 0;
+            dom.mapStage.classList.remove("is-gesturing");
+            if (state.scale > 1.15) {
+              resetOverview();
+            } else {
+              zoomAtPoint(2.15, e.clientX, e.clientY);
+            }
+            return;
+          }
+
+          state.lastTapTime = now;
+          state.lastTapX = e.clientX;
+          state.lastTapY = e.clientY;
+          handleTapOnMap(e.clientX, e.clientY);
+        }
+      }
+
+      dom.mapViewport.addEventListener("pointerup", finishPointer);
+      dom.mapViewport.addEventListener("pointercancel", finishPointer);
+
+      dom.mapViewport.addEventListener(
+        "wheel",
+        function (e) {
+          e.preventDefault();
+          dom.mapStage.classList.remove("is-gesturing");
+          const factor = e.deltaY < 0 ? 1.18 : 0.85;
+          zoomAtPoint(state.scale * factor, e.clientX, e.clientY);
+        },
+        { passive: false }
+      );
+
+      /* Кнопка «Обзор»: плавно возвращает карту в 1x без каких-либо всплывающих надписей */
+      dom.btnOverview.addEventListener("click", function () {
+        resetOverview();
+      });
+
+      /* Кнопка «Подсказка»: плавно наводит и подсвечивает персонажа без всплывающих надписей */
+      dom.btnHint.addEventListener("click", function () {
+        const remaining = LEGENDS.filter(function (item) {
+          return !foundIds.has(item.id);
+        });
+        if (remaining.length === 0) {
+          dom.victoryModal.classList.remove("is-hidden");
+          return;
+        }
+
+        let target = null;
+        if (state.selectedLegendId && !foundIds.has(state.selectedLegendId)) {
+          target = remaining.find(function (item) {
+            return item.id === state.selectedLegendId;
+          });
+        }
+        if (!target) {
+          target = remaining[0];
+        }
+
+        triggerHintHighlight(target);
+      });
+
+      /* Закрытие модального окна и переход к персонажу при нажатии «Искать на карте» */
+      dom.btnCloseModal.addEventListener("click", function () {
+        const currentId = state.modalLegendId;
+        const mode = state.modalMode;
+        dom.legendModal.classList.add("is-hidden");
+
+        if (currentId) {
+          state.selectedLegendId = currentId;
+          renderTray();
+
+          if (mode === "inspect") {
+            const target = LEGENDS.find(function (item) {
+              return item.id === currentId;
+            });
+            if (target) {
+              if (!foundIds.has(target.id)) {
+                triggerHintHighlight(target);
+              } else {
+                focusCameraOnLegend(target, 2.15);
+              }
+            }
+          }
+        }
+
+        if (foundIds.size === LEGENDS.length) {
+          dom.victoryModal.classList.remove("is-hidden");
+        }
+      });
+
+      dom.legendModal.addEventListener("click", function (e) {
+        if (e.target === dom.legendModal) {
+          dom.legendModal.classList.add("is-hidden");
+        }
+      });
+
+      dom.btnPlayAgain.addEventListener("click", function () {
+        foundIds.clear();
+        saveFoundIds(foundIds);
+        state.hintId = null;
+        state.selectedLegendId = null;
+        state.modalLegendId = null;
+        resetOverview();
+        renderTray();
+        syncHotspotVisuals();
+        dom.victoryModal.classList.add("is-hidden");
+      });
+
+      dom.btnCloseVictory.addEventListener("click", function () {
+        dom.victoryModal.classList.add("is-hidden");
+      });
+
+      /* Инициализация */
+      buildHotspots();
+      renderTray();
+      updateViewportSize();
+    })();
+  </script>
+</body>
+</html>
